@@ -1,7 +1,8 @@
 const app = document.getElementById('app');
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 async function api(path, opts = {}) {
-  const res = await fetch(path, { headers: { 'content-type': 'application/json', ...(opts.headers || {}) }, ...opts });
+  const { headers, ...rest } = opts;
+  const res = await fetch(path, { ...rest, headers: { 'content-type': 'application/json', ...(headers || {}) } });
   const data = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(data.error || ('Request failed: ' + res.status));
   return data;
@@ -100,8 +101,13 @@ function showLesson(idx) {
     if (picks.some((p) => p === null)) { alert('Answer both questions first.'); return; }
     stat.quickCheckAttempts++;
     const results = [];
-    for (let qi = 0; qi < t.quickCheck.length; qi++) {
-      results.push(await post('/api/check', { examId: exam.id, topicIndex: idx, kind: 'quick', questionIndex: qi, choice: picks[qi] }));
+    try {
+      for (let qi = 0; qi < t.quickCheck.length; qi++) {
+        results.push(await post('/api/check', { examId: exam.id, topicIndex: idx, kind: 'quick', questionIndex: qi, choice: picks[qi] }));
+      }
+    } catch (e) {
+      document.getElementById('quickFeedback').innerHTML = `<div class="feedback bad">Could not check answers: ${esc(e.message)}. Check your connection and tap again.</div>`;
+      return;
     }
     const fb = document.getElementById('quickFeedback');
     if (results.every((r) => r.correct)) {

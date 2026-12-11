@@ -1,0 +1,1484 @@
+{
+  "id": "grade7-english-urdu",
+  "title": "Grade 7 English & Urdu Grammar",
+  "subject": "English & Urdu",
+  "grade": 7,
+  "description": "Grade 7 English and Urdu grammar practice covering verbs, prepositions, articles, pronouns, conjunctions, modals, sentence types, homophones, punctuation, and Urdu واحد جمع، مذکر مؤنث، مترادف، متضاد اور اسم کی اقسام۔",
+  "settings": {
+    "feedback": "end",
+    "tabSwitchLimit": 3,
+    "requireLessons": true
+  },
+  "topics": [
+    {
+      "id": "subject-verb-agreement",
+      "title": "Subject-Verb Agreement",
+      "lang": "en",
+      "lesson": "<p>A verb must agree with its subject in number. Singular subjects take singular verbs, and plural subjects take plural verbs. With <b>either/or</b> and <b>neither/nor</b>, the verb agrees with the subject nearest to it. <b>Each</b> and <b>every</b> are singular. A collective noun such as <i>team</i> takes a singular verb when it acts as one unit. Remember the pair <b>a number of</b> (plural) and <b>the number of</b> (singular).</p><ul><li>Each student <b>is</b> present.</li><li>Neither Ali nor his friends <b>are</b> late.</li><li>A number of books <b>are</b> missing, but the number of books <b>is</b> small.</li></ul>",
+      "quickCheck": [
+        {
+          "prompt": "Each of the students ___ present today.",
+          "options": [
+            "are",
+            "is",
+            "were",
+            "have"
+          ],
+          "correctIndex": 1,
+          "explanation": "Each is singular, so it takes 'is'."
+        },
+        {
+          "prompt": "Neither Ali nor his friends ___ coming.",
+          "options": [
+            "is",
+            "was",
+            "has",
+            "are"
+          ],
+          "correctIndex": 3,
+          "explanation": "With neither/nor, the verb agrees with 'friends', so 'are'."
+        }
+      ],
+      "questions": [
+        {
+          "prompt": "Either the students or the teacher ___ in the classroom.",
+          "options": [
+            "is",
+            "are",
+            "were",
+            "have"
+          ],
+          "correctIndex": 0,
+          "explanation": "The nearest subject is 'teacher' (singular), so 'is'."
+        },
+        {
+          "prompt": "Every boy and girl ___ given a prize.",
+          "options": [
+            "were",
+            "are",
+            "was",
+            "have"
+          ],
+          "correctIndex": 2,
+          "explanation": "Every makes the subject singular, so 'was'."
+        },
+        {
+          "prompt": "The committee ___ submitted its report.",
+          "options": [
+            "have",
+            "are",
+            "were",
+            "has"
+          ],
+          "correctIndex": 3,
+          "explanation": "Committee acts as one unit ('its'), so 'has'."
+        },
+        {
+          "prompt": "A number of books ___ missing from the shelf.",
+          "options": [
+            "is",
+            "are",
+            "was",
+            "has"
+          ],
+          "correctIndex": 1,
+          "explanation": "'A number of' is plural, so 'are'."
+        },
+        {
+          "prompt": "The number of students ___ increasing every year.",
+          "options": [
+            "are",
+            "were",
+            "is",
+            "have"
+          ],
+          "correctIndex": 2,
+          "explanation": "'The number of' is singular, so 'is'."
+        },
+        {
+          "prompt": "Neither of the answers ___ correct.",
+          "options": [
+            "is",
+            "are",
+            "were",
+            "have"
+          ],
+          "correctIndex": 0,
+          "explanation": "Neither is singular, so 'is'."
+        }
+      ]
+    },
+    {
+      "id": "prepositions",
+      "title": "Prepositions",
+      "lang": "en",
+      "lesson": "<p>Prepositions show time, place, direction, or relationship. Use <b>at</b> for exact times and points, <b>on</b> for days, dates, and surfaces, and <b>in</b> for months, years, cities, and enclosed spaces. Use <b>between</b> for two people or things and <b>among</b> for a larger group. Use <b>since</b> with a starting point and <b>for</b> with a length of time. Use <b>by</b> for the doer and <b>with</b> for the instrument.</p><ul><li>at 5 p.m., on Monday, in June</li><li>since 2020, for two hours</li><li>written by Ali with a pen</li></ul>",
+      "quickCheck": [
+        {
+          "prompt": "The meeting starts ___ 5 p.m.",
+          "options": [
+            "in",
+            "on",
+            "at",
+            "by"
+          ],
+          "correctIndex": 2,
+          "explanation": "Use 'at' for an exact time."
+        },
+        {
+          "prompt": "The book is ___ the table.",
+          "options": [
+            "on",
+            "at",
+            "in",
+            "among"
+          ],
+          "correctIndex": 0,
+          "explanation": "Use 'on' for a surface."
+        }
+      ],
+      "questions": [
+        {
+          "prompt": "She was born ___ 2012.",
+          "options": [
+            "on",
+            "in",
+            "at",
+            "since"
+          ],
+          "correctIndex": 1,
+          "explanation": "Use 'in' with a year."
+        },
+        {
+          "prompt": "He has lived here ___ 2020.",
+          "options": [
+            "for",
+            "from",
+            "at",
+            "since"
+          ],
+          "correctIndex": 3,
+          "explanation": "Use 'since' with a starting point."
+        },
+        {
+          "prompt": "We waited ___ two hours.",
+          "options": [
+            "for",
+            "since",
+            "at",
+            "in"
+          ],
+          "correctIndex": 0,
+          "explanation": "Use 'for' with a length of time."
+        },
+        {
+          "prompt": "Divide the sweets ___ Ali and Sara.",
+          "options": [
+            "among",
+            "in",
+            "between",
+            "with"
+          ],
+          "correctIndex": 2,
+          "explanation": "Use 'between' for two people."
+        },
+        {
+          "prompt": "Share these sweets ___ all the children in the class.",
+          "options": [
+            "between",
+            "at",
+            "by",
+            "among"
+          ],
+          "correctIndex": 3,
+          "explanation": "Use 'among' for a larger group."
+        },
+        {
+          "prompt": "This poem was written ___ a famous poet.",
+          "options": [
+            "with",
+            "by",
+            "at",
+            "among"
+          ],
+          "correctIndex": 1,
+          "explanation": "Use 'by' for the doer of an action."
+        }
+      ]
+    },
+    {
+      "id": "transitive-intransitive-verbs",
+      "title": "Transitive vs Intransitive Verbs",
+      "lang": "en",
+      "lesson": "<p>A <b>transitive verb</b> needs an object to complete its meaning. Ask 'verb + what?' or 'verb + whom?' If the sentence answers that question, the verb is transitive and the answer is its object. An <b>intransitive verb</b> has no object; the action is complete by itself. Some verbs, such as <i>open, read,</i> and <i>run</i>, can be used both ways depending on the sentence, so always test the sentence in front of you, not just the verb alone.</p><ul><li>She reads <b>a book</b>. (transitive)</li><li>Birds <b>fly</b>. (intransitive)</li><li>The door <b>opened</b>. (intransitive)</li></ul>",
+      "quickCheck": [
+        {
+          "prompt": "In 'She reads a book', the verb 'reads' is:",
+          "options": [
+            "intransitive",
+            "a modal",
+            "a pronoun",
+            "transitive"
+          ],
+          "correctIndex": 3,
+          "explanation": "It has the object 'a book', so it is transitive."
+        },
+        {
+          "prompt": "In 'Birds fly high', the verb 'fly' is:",
+          "options": [
+            "transitive",
+            "intransitive",
+            "a conjunction",
+            "an article"
+          ],
+          "correctIndex": 1,
+          "explanation": "It has no object, so it is intransitive."
+        }
+      ],
+      "questions": [
+        {
+          "prompt": "What is the object in 'He kicked the ball'?",
+          "options": [
+            "He",
+            "kicked",
+            "the ball",
+            "none"
+          ],
+          "correctIndex": 2,
+          "explanation": "He kicked what? The ball."
+        },
+        {
+          "prompt": "In 'She sleeps early', the verb 'sleeps' is:",
+          "options": [
+            "intransitive",
+            "transitive",
+            "a modal",
+            "a preposition"
+          ],
+          "correctIndex": 0,
+          "explanation": "'Sleeps' has no object here."
+        },
+        {
+          "prompt": "Which sentence uses 'open' intransitively?",
+          "options": [
+            "He opened the door.",
+            "The door opened slowly.",
+            "She opened her book.",
+            "Ali opened the box."
+          ],
+          "correctIndex": 1,
+          "explanation": "Here 'opened' has no object."
+        },
+        {
+          "prompt": "What is the object in 'They built a house'?",
+          "options": [
+            "They",
+            "built",
+            "none",
+            "a house"
+          ],
+          "correctIndex": 3,
+          "explanation": "They built what? A house."
+        },
+        {
+          "prompt": "In 'The baby cried loudly', the verb 'cried' is:",
+          "options": [
+            "intransitive",
+            "transitive",
+            "a modal",
+            "an adjective"
+          ],
+          "correctIndex": 0,
+          "explanation": "'Cried' has no object here."
+        },
+        {
+          "prompt": "What is the object in 'Ali bought mangoes'?",
+          "options": [
+            "Ali",
+            "bought",
+            "mangoes",
+            "none"
+          ],
+          "correctIndex": 2,
+          "explanation": "Ali bought what? Mangoes."
+        }
+      ]
+    },
+    {
+      "id": "articles",
+      "title": "Articles",
+      "lang": "en",
+      "lesson": "<p>Use <b>a</b> before a singular countable noun beginning with a consonant sound, and <b>an</b> before a vowel sound. The choice depends on sound, not spelling: <i>an honest man</i> but <i>a university</i>. Use <b>the</b> for something specific, already mentioned, unique, or the best: <i>the sun, the best player</i>. Use <b>no article</b> before most proper names, languages, sports, meals, and uncountable nouns used in a general sense.</p><ul><li>a book, an umbrella, an hour</li><li>the Indus, the moon</li><li>play football, drink water</li></ul>",
+      "quickCheck": [
+        {
+          "prompt": "He is ___ honest man.",
+          "options": [
+            "an",
+            "a",
+            "the",
+            "no article"
+          ],
+          "correctIndex": 0,
+          "explanation": "'Honest' begins with a vowel sound, so 'an'."
+        },
+        {
+          "prompt": "___ sun rises in the east.",
+          "options": [
+            "A",
+            "An",
+            "The",
+            "No article"
+          ],
+          "correctIndex": 2,
+          "explanation": "The sun is unique, so use 'the'."
+        }
+      ],
+      "questions": [
+        {
+          "prompt": "She is ___ university student.",
+          "options": [
+            "an",
+            "the",
+            "no article",
+            "a"
+          ],
+          "correctIndex": 3,
+          "explanation": "'University' begins with a 'yoo' consonant sound, so 'a'."
+        },
+        {
+          "prompt": "He plays ___ football every day.",
+          "options": [
+            "a",
+            "no article",
+            "an",
+            "the"
+          ],
+          "correctIndex": 1,
+          "explanation": "No article is used before sports."
+        },
+        {
+          "prompt": "___ Indus is a long river.",
+          "options": [
+            "A",
+            "An",
+            "The",
+            "No article"
+          ],
+          "correctIndex": 2,
+          "explanation": "Use 'the' before names of rivers."
+        },
+        {
+          "prompt": "He is ___ best player in the team.",
+          "options": [
+            "the",
+            "a",
+            "an",
+            "no article"
+          ],
+          "correctIndex": 0,
+          "explanation": "Use 'the' before a superlative like 'best'."
+        },
+        {
+          "prompt": "She speaks ___ Urdu at home.",
+          "options": [
+            "a",
+            "no article",
+            "an",
+            "the"
+          ],
+          "correctIndex": 1,
+          "explanation": "No article is used before names of languages."
+        },
+        {
+          "prompt": "She bought ___ book yesterday.",
+          "options": [
+            "an",
+            "the",
+            "no article",
+            "a"
+          ],
+          "correctIndex": 3,
+          "explanation": "'Book' begins with a consonant sound, so 'a'."
+        }
+      ]
+    },
+    {
+      "id": "pronouns-and-types",
+      "title": "Pronouns & Types",
+      "lang": "en",
+      "lesson": "<p>A pronoun replaces a noun. <b>Personal pronouns</b> include <i>I, you, he, she, we, they</i> and object forms such as <i>me, him, us</i>. <b>Possessive pronouns</b> such as <i>mine, yours,</i> and <i>hers</i> show ownership and stand alone. <b>Reflexive pronouns</b> end in <i>-self</i> or <i>-selves</i>: <i>myself, herself</i>. <b>Demonstrative pronouns</b> point out things: <i>this, that, these, those</i>. <b>Interrogative pronouns</b> ask questions: <i>who, whom, whose, what, which</i>.</p><ul><li><b>She</b> helped <b>me</b>.</li><li>This book is <b>mine</b>.</li><li><b>Who</b> is at the door?</li></ul>",
+      "quickCheck": [
+        {
+          "prompt": "In 'He is my friend', 'He' is a ___ pronoun.",
+          "options": [
+            "possessive",
+            "personal",
+            "reflexive",
+            "interrogative"
+          ],
+          "correctIndex": 1,
+          "explanation": "'He' is a personal pronoun."
+        },
+        {
+          "prompt": "In 'This book is mine', 'mine' is a ___ pronoun.",
+          "options": [
+            "personal",
+            "demonstrative",
+            "reflexive",
+            "possessive"
+          ],
+          "correctIndex": 3,
+          "explanation": "'Mine' shows ownership, so it is possessive."
+        }
+      ],
+      "questions": [
+        {
+          "prompt": "In 'She hurt herself', 'herself' is a ___ pronoun.",
+          "options": [
+            "reflexive",
+            "personal",
+            "interrogative",
+            "possessive"
+          ],
+          "correctIndex": 0,
+          "explanation": "'Herself' is a reflexive pronoun."
+        },
+        {
+          "prompt": "In 'Those are my shoes', 'Those' is a ___ pronoun.",
+          "options": [
+            "personal",
+            "reflexive",
+            "demonstrative",
+            "interrogative"
+          ],
+          "correctIndex": 2,
+          "explanation": "'Those' points out things, so it is demonstrative."
+        },
+        {
+          "prompt": "In 'Who is at the door?', 'Who' is a ___ pronoun.",
+          "options": [
+            "possessive",
+            "personal",
+            "demonstrative",
+            "interrogative"
+          ],
+          "correctIndex": 3,
+          "explanation": "'Who' asks a question, so it is interrogative."
+        },
+        {
+          "prompt": "In 'They invited us', 'us' is a ___ pronoun.",
+          "options": [
+            "reflexive",
+            "personal",
+            "possessive",
+            "demonstrative"
+          ],
+          "correctIndex": 1,
+          "explanation": "'Us' is a personal pronoun in object form."
+        },
+        {
+          "prompt": "In 'The dog wagged its tail', 'its' shows:",
+          "options": [
+            "a question",
+            "an action",
+            "ownership",
+            "a place"
+          ],
+          "correctIndex": 2,
+          "explanation": "'Its' shows that the tail belongs to the dog."
+        },
+        {
+          "prompt": "In 'Yours is on the desk', 'Yours' is a ___ pronoun.",
+          "options": [
+            "possessive",
+            "interrogative",
+            "reflexive",
+            "personal"
+          ],
+          "correctIndex": 0,
+          "explanation": "'Yours' shows ownership and stands alone."
+        }
+      ]
+    },
+    {
+      "id": "conjunctions",
+      "title": "Conjunctions",
+      "lang": "en",
+      "lesson": "<p>Conjunctions join words, phrases, or clauses. <b>And</b> adds, <b>but</b> contrasts, and <b>or</b> gives a choice. <b>Because</b> gives a reason. <b>Although</b> introduces a contrast or an unexpected result. <b>Unless</b> means 'if not' and introduces a condition. <b>So that</b> shows purpose: it answers 'for what purpose?' Choose the conjunction by the relationship between the two ideas, and check that the completed sentence makes clear sense.</p><ul><li>She is poor <b>but</b> honest.</li><li><b>Although</b> it rained, we played.</li><li>Run fast <b>so that</b> you catch the bus.</li></ul>",
+      "quickCheck": [
+        {
+          "prompt": "I stayed at home ___ I was ill.",
+          "options": [
+            "but",
+            "or",
+            "because",
+            "unless"
+          ],
+          "correctIndex": 2,
+          "explanation": "'Because' gives the reason."
+        },
+        {
+          "prompt": "Study hard, ___ you will fail.",
+          "options": [
+            "or",
+            "and",
+            "so that",
+            "although"
+          ],
+          "correctIndex": 0,
+          "explanation": "'Or' warns of the other possibility."
+        }
+      ],
+      "questions": [
+        {
+          "prompt": "___ it rained heavily, the match continued.",
+          "options": [
+            "Because",
+            "Although",
+            "Unless",
+            "So that"
+          ],
+          "correctIndex": 1,
+          "explanation": "'Although' shows an unexpected contrast."
+        },
+        {
+          "prompt": "He ran fast ___ he could catch the bus.",
+          "options": [
+            "but",
+            "because",
+            "or",
+            "so that"
+          ],
+          "correctIndex": 3,
+          "explanation": "'So that' shows purpose."
+        },
+        {
+          "prompt": "You cannot pass ___ you study regularly.",
+          "options": [
+            "unless",
+            "and",
+            "but",
+            "so that"
+          ],
+          "correctIndex": 0,
+          "explanation": "'Unless' means 'if not'."
+        },
+        {
+          "prompt": "She is poor ___ honest.",
+          "options": [
+            "or",
+            "because",
+            "but",
+            "unless"
+          ],
+          "correctIndex": 2,
+          "explanation": "'But' contrasts poor and honest."
+        },
+        {
+          "prompt": "Would you like tea ___ coffee?",
+          "options": [
+            "and",
+            "but",
+            "because",
+            "or"
+          ],
+          "correctIndex": 3,
+          "explanation": "'Or' gives a choice."
+        },
+        {
+          "prompt": "He was absent ___ he was sick.",
+          "options": [
+            "although",
+            "because",
+            "unless",
+            "or"
+          ],
+          "correctIndex": 1,
+          "explanation": "'Because' gives the reason for his absence."
+        }
+      ]
+    },
+    {
+      "id": "modal-verbs",
+      "title": "Modal Verbs",
+      "lang": "en",
+      "lesson": "<p>Modal verbs come before the base form of a main verb and add meaning such as ability, permission, possibility, advice, or obligation. <b>Can</b> shows present ability and <b>could</b> shows past ability or a polite request. <b>May</b> asks or gives permission, while <b>might</b> shows a weaker possibility. <b>Must</b> shows strong obligation or prohibition with <i>must not</i>. <b>Should</b> gives advice. Modals do not add <i>-s</i> and are followed by the verb without <i>to</i>.</p><ul><li>She <b>can</b> swim.</li><li>You <b>should</b> rest.</li><li>Students <b>must</b> obey rules.</li></ul>",
+      "quickCheck": [
+        {
+          "prompt": "___ you swim?",
+          "options": [
+            "Must",
+            "Should",
+            "Might",
+            "Can"
+          ],
+          "correctIndex": 3,
+          "explanation": "'Can' asks about ability."
+        },
+        {
+          "prompt": "Which modal shows strong obligation? You ___ obey the school rules.",
+          "options": [
+            "might",
+            "must",
+            "could",
+            "may"
+          ],
+          "correctIndex": 1,
+          "explanation": "'Must' shows strong obligation."
+        }
+      ],
+      "questions": [
+        {
+          "prompt": "___ I come in, please?",
+          "options": [
+            "Must",
+            "Should",
+            "May",
+            "Might"
+          ],
+          "correctIndex": 2,
+          "explanation": "'May' politely asks for permission."
+        },
+        {
+          "prompt": "It ___ rain later today.",
+          "options": [
+            "might",
+            "must",
+            "should",
+            "will not"
+          ],
+          "correctIndex": 0,
+          "explanation": "'Might' shows a possibility."
+        },
+        {
+          "prompt": "You look tired. You ___ rest.",
+          "options": [
+            "must not",
+            "should",
+            "may",
+            "could not"
+          ],
+          "correctIndex": 1,
+          "explanation": "'Should' gives advice."
+        },
+        {
+          "prompt": "When he was young, he ___ run very fast.",
+          "options": [
+            "can",
+            "may",
+            "must",
+            "could"
+          ],
+          "correctIndex": 3,
+          "explanation": "'Could' shows past ability."
+        },
+        {
+          "prompt": "Students ___ cheat in the exam.",
+          "options": [
+            "must not",
+            "can",
+            "may",
+            "might"
+          ],
+          "correctIndex": 0,
+          "explanation": "'Must not' shows prohibition."
+        },
+        {
+          "prompt": "___ you help me, please? (polite request)",
+          "options": [
+            "Must",
+            "Should",
+            "Could",
+            "Might"
+          ],
+          "correctIndex": 2,
+          "explanation": "'Could' makes a polite request."
+        }
+      ]
+    },
+    {
+      "id": "types-of-sentences",
+      "title": "Types of Sentences",
+      "lang": "en",
+      "lesson": "<p>Sentences are grouped by their purpose. A <b>declarative sentence</b> makes a statement and ends with a full stop. An <b>interrogative sentence</b> asks a question and ends with a question mark. An <b>imperative sentence</b> gives a command, request, or instruction; its subject <i>you</i> is often hidden. An <b>exclamatory sentence</b> expresses strong feeling such as surprise, joy, or anger and ends with an exclamation mark. Look at both the purpose and the end mark.</p><ul><li>Lahore is a big city. (declarative)</li><li>Where do you live? (interrogative)</li><li>Please sit down. (imperative)</li><li>What a lovely day! (exclamatory)</li></ul>",
+      "quickCheck": [
+        {
+          "prompt": "'What a beautiful day!' is a/an ___ sentence.",
+          "options": [
+            "exclamatory",
+            "declarative",
+            "interrogative",
+            "imperative"
+          ],
+          "correctIndex": 0,
+          "explanation": "It expresses strong feeling, so it is exclamatory."
+        },
+        {
+          "prompt": "'Please close the door.' is a/an ___ sentence.",
+          "options": [
+            "declarative",
+            "exclamatory",
+            "imperative",
+            "interrogative"
+          ],
+          "correctIndex": 2,
+          "explanation": "It makes a request, so it is imperative."
+        }
+      ],
+      "questions": [
+        {
+          "prompt": "'Lahore is a big city.' is a/an ___ sentence.",
+          "options": [
+            "interrogative",
+            "imperative",
+            "exclamatory",
+            "declarative"
+          ],
+          "correctIndex": 3,
+          "explanation": "It makes a statement, so it is declarative."
+        },
+        {
+          "prompt": "'Where do you live?' is a/an ___ sentence.",
+          "options": [
+            "declarative",
+            "interrogative",
+            "imperative",
+            "exclamatory"
+          ],
+          "correctIndex": 1,
+          "explanation": "It asks a question, so it is interrogative."
+        },
+        {
+          "prompt": "'Sit down.' is a/an ___ sentence.",
+          "options": [
+            "exclamatory",
+            "declarative",
+            "imperative",
+            "interrogative"
+          ],
+          "correctIndex": 2,
+          "explanation": "It gives a command, so it is imperative."
+        },
+        {
+          "prompt": "'How clever she is!' is a/an ___ sentence.",
+          "options": [
+            "exclamatory",
+            "declarative",
+            "imperative",
+            "interrogative"
+          ],
+          "correctIndex": 0,
+          "explanation": "It expresses strong feeling, so it is exclamatory."
+        },
+        {
+          "prompt": "'She does not like tea.' is a/an ___ sentence.",
+          "options": [
+            "interrogative",
+            "declarative",
+            "exclamatory",
+            "imperative"
+          ],
+          "correctIndex": 1,
+          "explanation": "It makes a statement, so it is declarative."
+        },
+        {
+          "prompt": "'Are you ready?' is a/an ___ sentence.",
+          "options": [
+            "imperative",
+            "exclamatory",
+            "declarative",
+            "interrogative"
+          ],
+          "correctIndex": 3,
+          "explanation": "It asks a question, so it is interrogative."
+        }
+      ]
+    },
+    {
+      "id": "homophones",
+      "title": "Homophones",
+      "lang": "en",
+      "lesson": "<p>Homophones sound alike but have different spellings and meanings, so choose by meaning. <b>Their</b> shows ownership, <b>there</b> shows place, and <b>they're</b> means 'they are'. <b>Its</b> shows ownership, while <b>it's</b> means 'it is'. <b>Your</b> shows ownership and <b>you're</b> means 'you are'. <b>Weather</b> is about rain, wind, and temperature, while <b>whether</b> introduces a choice or doubt. If you can expand the word to two words, use the apostrophe form.</p><ul><li><b>Their</b> house is over <b>there</b>.</li><li><b>They're</b> happy.</li><li><b>It's</b> raining; the cat licked <b>its</b> paw.</li></ul>",
+      "quickCheck": [
+        {
+          "prompt": "___ going to school now.",
+          "options": [
+            "Their",
+            "They're",
+            "There",
+            "Theirs"
+          ],
+          "correctIndex": 1,
+          "explanation": "'They're' means 'they are'."
+        },
+        {
+          "prompt": "Put the book over ___.",
+          "options": [
+            "their",
+            "they're",
+            "theirs",
+            "there"
+          ],
+          "correctIndex": 3,
+          "explanation": "'There' shows place."
+        }
+      ],
+      "questions": [
+        {
+          "prompt": "___ house is very big.",
+          "options": [
+            "Their",
+            "There",
+            "They're",
+            "Theirs"
+          ],
+          "correctIndex": 0,
+          "explanation": "'Their' shows ownership."
+        },
+        {
+          "prompt": "The cat licked ___ paws.",
+          "options": [
+            "it's",
+            "it",
+            "its",
+            "its'"
+          ],
+          "correctIndex": 2,
+          "explanation": "'Its' shows ownership without an apostrophe."
+        },
+        {
+          "prompt": "I do not know ___ he will come or not.",
+          "options": [
+            "weather",
+            "withers",
+            "wether",
+            "whether"
+          ],
+          "correctIndex": 3,
+          "explanation": "'Whether' introduces a choice or doubt."
+        },
+        {
+          "prompt": "___ welcome to our class.",
+          "options": [
+            "Your",
+            "You're",
+            "Yours",
+            "Youre"
+          ],
+          "correctIndex": 1,
+          "explanation": "'You're' means 'you are'."
+        },
+        {
+          "prompt": "Check ___ it will rain today.",
+          "options": [
+            "weather",
+            "withers",
+            "whether",
+            "wether"
+          ],
+          "correctIndex": 2,
+          "explanation": "'Whether' introduces doubt about rain."
+        },
+        {
+          "prompt": "Is this ___ pen?",
+          "options": [
+            "your",
+            "you're",
+            "yours",
+            "you"
+          ],
+          "correctIndex": 0,
+          "explanation": "'Your' shows ownership before a noun."
+        }
+      ]
+    },
+    {
+      "id": "punctuation",
+      "title": "Punctuation",
+      "lang": "en",
+      "lesson": "<p>Punctuation makes meaning clear. Use <b>commas</b> to separate items in a list: <i>apples, bananas, and oranges</i>. Use an <b>apostrophe</b> for possession: <i>Ali's book</i> (one owner) and <i>the boys' bags</i> (more than one owner). An apostrophe also shows missing letters in contractions: <i>it's</i> means 'it is'. Do not use an apostrophe just to make a plural: <i>dogs</i>, not <i>dog's</i>. End statements with a full stop, questions with a question mark, and strong feelings with an exclamation mark.</p><ul><li>It's raining.</li><li>The boys' bags are here.</li><li>Where are you going?</li></ul>",
+      "quickCheck": [
+        {
+          "prompt": "Which sentence is correctly punctuated?",
+          "options": [
+            "I bought apples bananas and oranges.",
+            "I bought apples bananas, and oranges",
+            "I bought apples, bananas, and oranges.",
+            "I bought, apples bananas and oranges."
+          ],
+          "correctIndex": 2,
+          "explanation": "Commas separate the items in the list."
+        },
+        {
+          "prompt": "Which shows that the book belongs to Ali?",
+          "options": [
+            "Ali's book",
+            "Alis book",
+            "Alis' book",
+            "Ali book's"
+          ],
+          "correctIndex": 0,
+          "explanation": "'Ali's' shows possession by one owner."
+        }
+      ],
+      "questions": [
+        {
+          "prompt": "Which sentence is correct?",
+          "options": [
+            "Its raining today.",
+            "It's raining today.",
+            "Its' raining today.",
+            "It raining today."
+          ],
+          "correctIndex": 1,
+          "explanation": "'It's' is the contraction of 'it is'."
+        },
+        {
+          "prompt": "Which end mark is correct: 'Where are you going___'",
+          "options": [
+            ".",
+            "!",
+            ",",
+            "?"
+          ],
+          "correctIndex": 3,
+          "explanation": "A question ends with a question mark."
+        },
+        {
+          "prompt": "Which sentence is correctly punctuated?",
+          "options": [
+            "We need pens, pencils, and notebooks.",
+            "We need pens pencils and notebooks.",
+            "We need, pens pencils and notebooks.",
+            "We need pens pencils, and notebooks"
+          ],
+          "correctIndex": 0,
+          "explanation": "Commas separate the list items and a full stop ends it."
+        },
+        {
+          "prompt": "Which shows the bags belong to more than one boy?",
+          "options": [
+            "The boy's bags",
+            "The boys bags",
+            "The boys' bags",
+            "The boys's bags"
+          ],
+          "correctIndex": 2,
+          "explanation": "'Boys'' shows plural possession."
+        },
+        {
+          "prompt": "Which sentence is correct?",
+          "options": [
+            "The dog's are barking.",
+            "The dogs' are barking.",
+            "The dog are barking.",
+            "The dogs are barking."
+          ],
+          "correctIndex": 3,
+          "explanation": "'Dogs' is a simple plural with no apostrophe."
+        },
+        {
+          "prompt": "Which sentence is correctly punctuated?",
+          "options": [
+            "Wow what a goal.",
+            "Wow! What a goal!",
+            "Wow, what a goal?",
+            "Wow what a goal?"
+          ],
+          "correctIndex": 1,
+          "explanation": "Exclamation marks show strong feeling."
+        }
+      ]
+    },
+    {
+      "id": "wahid-jama",
+      "title": "واحد جمع",
+      "lang": "ur",
+      "lesson": "<div dir=\"rtl\" lang=\"ur\"><p>واحد ایک چیز کو اور جمع ایک سے زیادہ چیزوں کو ظاہر کرتا ہے۔ اردو میں بہت سے عربی الفاظ کی جمع اندرونی تبدیلی سے بنتی ہے، اس لیے انہیں یاد کرنا ضروری ہے۔ مثلاً کتاب کی جمع کتب، وقت کی اوقات، خبر کی اخبار، سبب کی اسباب، حرف کی حروف، شعر کی اشعار، علم کی علوم، قوم کی اقوام، فرد کی افراد، شخص کی اشخاص، فن کی فنون، مرض کی امراض، عمل کی اعمال، نتیجے کی نتائج، مسئلے کی مسائل، فائدے کی فوائد، قاعدے کی قواعد اور ضلع کی اضلاع ہے۔ جملے میں جمع کے ساتھ فعل بھی عموماً جمع آتا ہے۔</p><ul><li>کتاب ← کتب</li><li>مسئلہ ← مسائل</li><li>قاعدہ ← قواعد</li></ul></div>",
+      "quickCheck": [
+        {
+          "prompt": "لفظ ’’خبر‘‘ کی جمع کیا ہے؟",
+          "options": [
+            "مخبر",
+            "خبرات",
+            "خبیر",
+            "اخبار"
+          ],
+          "correctIndex": 3,
+          "explanation": "خبر کی جمع اخبار ہے۔"
+        },
+        {
+          "prompt": "لفظ ’’شعر‘‘ کی جمع کیا ہے؟",
+          "options": [
+            "شعرات",
+            "اشعار",
+            "اشعران",
+            "شاعر"
+          ],
+          "correctIndex": 1,
+          "explanation": "شعر کی جمع اشعار ہے۔"
+        }
+      ],
+      "questions": [
+        {
+          "prompt": "لفظ ’’کتاب‘‘ کی جمع کیا ہے؟",
+          "options": [
+            "کاتب",
+            "مکتوب",
+            "کتب",
+            "کتابات"
+          ],
+          "correctIndex": 2,
+          "explanation": "کتاب کی جمع کتب ہے۔"
+        },
+        {
+          "prompt": "لفظ ’’وقت‘‘ کی جمع کیا ہے؟",
+          "options": [
+            "اوقات",
+            "موقوت",
+            "وقتات",
+            "اوقت"
+          ],
+          "correctIndex": 0,
+          "explanation": "وقت کی جمع اوقات ہے۔"
+        },
+        {
+          "prompt": "لفظ ’’نتیجہ‘‘ کی جمع کیا ہے؟",
+          "options": [
+            "ناتج",
+            "نتائج",
+            "نتیجات",
+            "نتائجات"
+          ],
+          "correctIndex": 1,
+          "explanation": "نتیجہ کی جمع نتائج ہے۔"
+        },
+        {
+          "prompt": "لفظ ’’مسئلہ‘‘ کی جمع کیا ہے؟",
+          "options": [
+            "مسئلہات",
+            "مسئلات",
+            "مسائلات",
+            "مسائل"
+          ],
+          "correctIndex": 3,
+          "explanation": "مسئلہ کی جمع مسائل ہے۔"
+        },
+        {
+          "prompt": "لفظ ’’قاعدہ‘‘ کی جمع کیا ہے؟",
+          "options": [
+            "قواعد",
+            "قاعدہات",
+            "قاعدات",
+            "قواعدات"
+          ],
+          "correctIndex": 0,
+          "explanation": "قاعدہ کی جمع قواعد ہے۔"
+        },
+        {
+          "prompt": "لفظ ’’ضلع‘‘ کی جمع کیا ہے؟",
+          "options": [
+            "مضلع",
+            "ضلع جات",
+            "اضلاع",
+            "اضلع"
+          ],
+          "correctIndex": 2,
+          "explanation": "ضلع کی جمع اضلاع ہے۔"
+        }
+      ]
+    },
+    {
+      "id": "muzakkar-muannas",
+      "title": "مذکر مؤنث",
+      "lang": "ur",
+      "lesson": "<div dir=\"rtl\" lang=\"ur\"><p>مذکر نر اور مؤنث مادہ کے لیے استعمال ہوتا ہے۔ بعض الفاظ کے آخر میں ’’ہ‘‘ یا ’’ی‘‘ لگانے سے مؤنث بنتا ہے، جیسے شاعر سے شاعرہ، مصنف سے مصنفہ، خادم سے خادمہ، والد سے والدہ اور استاد سے استانی۔ کچھ مؤنث بالکل الگ لفظ ہوتے ہیں، جیسے دولہا کی دلہن، نواب کی بیگم، بادشاہ کی ملکہ اور بھائی کی بہن۔ کچھ خاص صورتیں بھی یاد رکھیں: فقیر کی فقیرنی اور چوہدری کی چوہدرائن۔ درست مؤنث کا انتخاب جملے کے مفہوم کو واضح کرتا ہے۔</p><ul><li>شاعر ← شاعرہ</li><li>بادشاہ ← ملکہ</li><li>بھائی ← بہن</li></ul></div>",
+      "quickCheck": [
+        {
+          "prompt": "لفظ ’’استاد‘‘ کا مؤنث کیا ہے؟",
+          "options": [
+            "استانی",
+            "استادہ",
+            "استادنی",
+            "استادی"
+          ],
+          "correctIndex": 0,
+          "explanation": "استاد کا مؤنث استانی ہے۔"
+        },
+        {
+          "prompt": "لفظ ’’شاعر‘‘ کا مؤنث کیا ہے؟",
+          "options": [
+            "شاعری",
+            "شاعرنی",
+            "شاعرہ",
+            "شاعران"
+          ],
+          "correctIndex": 2,
+          "explanation": "شاعر کا مؤنث شاعرہ ہے۔"
+        }
+      ],
+      "questions": [
+        {
+          "prompt": "لفظ ’’دولہا‘‘ کا مؤنث کیا ہے؟",
+          "options": [
+            "دولہی",
+            "دولہن",
+            "بیوی",
+            "دلہن"
+          ],
+          "correctIndex": 3,
+          "explanation": "دولہا کا مؤنث دلہن ہے۔"
+        },
+        {
+          "prompt": "لفظ ’’نواب‘‘ کا مؤنث کیا ہے؟",
+          "options": [
+            "نوابہ",
+            "بیگم",
+            "نوابنی",
+            "ملکہ"
+          ],
+          "correctIndex": 1,
+          "explanation": "نواب کا مؤنث بیگم ہے۔"
+        },
+        {
+          "prompt": "لفظ ’’بادشاہ‘‘ کا مؤنث کیا ہے؟",
+          "options": [
+            "بادشاہہ",
+            "شاہزادی",
+            "ملکہ",
+            "بیگم"
+          ],
+          "correctIndex": 2,
+          "explanation": "بادشاہ کا مؤنث ملکہ ہے۔"
+        },
+        {
+          "prompt": "لفظ ’’فقیر‘‘ کا مؤنث کیا ہے؟",
+          "options": [
+            "فقیرنی",
+            "فقیرہ",
+            "فقیران",
+            "فقیری"
+          ],
+          "correctIndex": 0,
+          "explanation": "فقیر کا مؤنث فقیرنی ہے۔"
+        },
+        {
+          "prompt": "لفظ ’’چوہدری‘‘ کا مؤنث کیا ہے؟",
+          "options": [
+            "چوہدریہ",
+            "چوہدرائن",
+            "چوہدرانی",
+            "چوہدرینی"
+          ],
+          "correctIndex": 1,
+          "explanation": "چوہدری کا مؤنث چوہدرائن ہے۔"
+        },
+        {
+          "prompt": "لفظ ’’مصنف‘‘ کا مؤنث کیا ہے؟",
+          "options": [
+            "مصنفی",
+            "مصنفنی",
+            "مصنفان",
+            "مصنفہ"
+          ],
+          "correctIndex": 3,
+          "explanation": "مصنف کا مؤنث مصنفہ ہے۔"
+        }
+      ]
+    },
+    {
+      "id": "mutaradif-alfaz",
+      "title": "مترادف الفاظ",
+      "lang": "ur",
+      "lesson": "<div dir=\"rtl\" lang=\"ur\"><p>مترادف الفاظ وہ ہوتے ہیں جن کے معنی ایک جیسے یا بہت قریب ہوں۔ ان کے استعمال سے زبان میں خوبصورتی اور وسعت پیدا ہوتی ہے۔ مثلاً خوشی کا مترادف مسرت، غم کا رنج، دشمن کا عدو، دوست کا رفیق، آسمان کا فلک، زمین کا ارض، چاند کا قمر، سورج کا شمس، پانی کا آب، آگ کا آتش، ہوا کا باد، روشنی کا نور، اندھیرے کا ظلمت اور بہادر کا شجاع ہے۔ مترادف چنتے وقت جملے کے سیاق و سباق کا خیال رکھنا چاہیے تاکہ مفہوم درست رہے۔</p><ul><li>خوشی ← مسرت</li><li>چاند ← قمر</li><li>روشنی ← نور</li></ul></div>",
+      "quickCheck": [
+        {
+          "prompt": "لفظ ’’خوشی‘‘ کا مترادف کیا ہے؟",
+          "options": [
+            "رنج",
+            "مسرت",
+            "ظلمت",
+            "عدو"
+          ],
+          "correctIndex": 1,
+          "explanation": "خوشی کا مترادف مسرت ہے۔"
+        },
+        {
+          "prompt": "لفظ ’’دشمن‘‘ کا مترادف کیا ہے؟",
+          "options": [
+            "رفیق",
+            "دوست",
+            "شجاع",
+            "عدو"
+          ],
+          "correctIndex": 3,
+          "explanation": "دشمن کا مترادف عدو ہے۔"
+        }
+      ],
+      "questions": [
+        {
+          "prompt": "لفظ ’’آسمان‘‘ کا مترادف کیا ہے؟",
+          "options": [
+            "فلک",
+            "ارض",
+            "قمر",
+            "شمس"
+          ],
+          "correctIndex": 0,
+          "explanation": "آسمان کا مترادف فلک ہے۔"
+        },
+        {
+          "prompt": "لفظ ’’چاند‘‘ کا مترادف کیا ہے؟",
+          "options": [
+            "شمس",
+            "نور",
+            "قمر",
+            "فلک"
+          ],
+          "correctIndex": 2,
+          "explanation": "چاند کا مترادف قمر ہے۔"
+        },
+        {
+          "prompt": "لفظ ’’سورج‘‘ کا مترادف کیا ہے؟",
+          "options": [
+            "قمر",
+            "آتش",
+            "باد",
+            "شمس"
+          ],
+          "correctIndex": 3,
+          "explanation": "سورج کا مترادف شمس ہے۔"
+        },
+        {
+          "prompt": "لفظ ’’آگ‘‘ کا مترادف کیا ہے؟",
+          "options": [
+            "آب",
+            "آتش",
+            "باد",
+            "نور"
+          ],
+          "correctIndex": 1,
+          "explanation": "آگ کا مترادف آتش ہے۔"
+        },
+        {
+          "prompt": "لفظ ’’روشنی‘‘ کا مترادف کیا ہے؟",
+          "options": [
+            "ظلمت",
+            "رنج",
+            "نور",
+            "ارض"
+          ],
+          "correctIndex": 2,
+          "explanation": "روشنی کا مترادف نور ہے۔"
+        },
+        {
+          "prompt": "لفظ ’’بہادر‘‘ کا مترادف کیا ہے؟",
+          "options": [
+            "شجاع",
+            "رفیق",
+            "عدو",
+            "مسرت"
+          ],
+          "correctIndex": 0,
+          "explanation": "بہادر کا مترادف شجاع ہے۔"
+        }
+      ]
+    },
+    {
+      "id": "mutazad-alfaz",
+      "title": "متضاد الفاظ",
+      "lang": "ur",
+      "lesson": "<div dir=\"rtl\" lang=\"ur\"><p>متضاد الفاظ وہ ہوتے ہیں جن کے معنی ایک دوسرے کے بالکل الٹ ہوں۔ ان سے بات میں وضاحت اور زور پیدا ہوتا ہے۔ مثلاً عروج کا متضاد زوال، آغاز کا انجام، ظاہر کا باطن، اول کا آخر، قدیم کا جدید، نفع کا نقصان، فتح کا شکست، امن کا جنگ، عدل کا ظلم، عالم کا جاہل، حاضر کا غائب اور قریب کا بعید ہے۔ متضاد یاد کرتے وقت جوڑے کی صورت میں یاد کرنا آسان رہتا ہے، جیسے فتح اور شکست، عدل اور ظلم۔</p><ul><li>عروج ← زوال</li><li>فتح ← شکست</li><li>عدل ← ظلم</li></ul></div>",
+      "quickCheck": [
+        {
+          "prompt": "لفظ ’’عروج‘‘ کا متضاد کیا ہے؟",
+          "options": [
+            "آغاز",
+            "انجام",
+            "زوال",
+            "جدید"
+          ],
+          "correctIndex": 2,
+          "explanation": "عروج کا متضاد زوال ہے۔"
+        },
+        {
+          "prompt": "لفظ ’’آغاز‘‘ کا متضاد کیا ہے؟",
+          "options": [
+            "انجام",
+            "اول",
+            "ظاہر",
+            "قریب"
+          ],
+          "correctIndex": 0,
+          "explanation": "آغاز کا متضاد انجام ہے۔"
+        }
+      ],
+      "questions": [
+        {
+          "prompt": "لفظ ’’ظاہر‘‘ کا متضاد کیا ہے؟",
+          "options": [
+            "حاضر",
+            "باطن",
+            "اول",
+            "عدل"
+          ],
+          "correctIndex": 1,
+          "explanation": "ظاہر کا متضاد باطن ہے۔"
+        },
+        {
+          "prompt": "لفظ ’’قدیم‘‘ کا متضاد کیا ہے؟",
+          "options": [
+            "آخر",
+            "بعید",
+            "جاہل",
+            "جدید"
+          ],
+          "correctIndex": 3,
+          "explanation": "قدیم کا متضاد جدید ہے۔"
+        },
+        {
+          "prompt": "لفظ ’’فتح‘‘ کا متضاد کیا ہے؟",
+          "options": [
+            "شکست",
+            "امن",
+            "نقصان",
+            "زوال"
+          ],
+          "correctIndex": 0,
+          "explanation": "فتح کا متضاد شکست ہے۔"
+        },
+        {
+          "prompt": "لفظ ’’عدل‘‘ کا متضاد کیا ہے؟",
+          "options": [
+            "جنگ",
+            "غائب",
+            "ظلم",
+            "باطن"
+          ],
+          "correctIndex": 2,
+          "explanation": "عدل کا متضاد ظلم ہے۔"
+        },
+        {
+          "prompt": "لفظ ’’عالم‘‘ کا متضاد کیا ہے؟",
+          "options": [
+            "حاضر",
+            "بعید",
+            "آخر",
+            "جاہل"
+          ],
+          "correctIndex": 3,
+          "explanation": "عالم کا متضاد جاہل ہے۔"
+        },
+        {
+          "prompt": "لفظ ’’قریب‘‘ کا متضاد کیا ہے؟",
+          "options": [
+            "حاضر",
+            "بعید",
+            "اول",
+            "جدید"
+          ],
+          "correctIndex": 1,
+          "explanation": "قریب کا متضاد بعید ہے۔"
+        }
+      ]
+    },
+    {
+      "id": "ism-ki-aqsam",
+      "title": "اسم کی تمام اقسام",
+      "lang": "ur",
+      "lesson": "<div dir=\"rtl\" lang=\"ur\"><p>اسم کسی شخص، جگہ، چیز یا کیفیت کا نام ہے۔ <b>اسم معرفہ</b> خاص نام ہے، جیسے علی، اور <b>اسم نکرہ</b> عام نام ہے، جیسے لڑکا۔ <b>اسم علم</b> خاص شخص یا جگہ کا نام ہے۔ <b>اسم ضمیر</b> اسم کی جگہ آتا ہے، جیسے وہ، میں۔ <b>اسم اشارہ</b> اشارہ کرتا ہے، جیسے یہ، وہ۔ <b>اسم موصول</b> دو جملوں کو جوڑتا ہے، جیسے جو، جس۔ <b>اسم منادیٰ</b> جسے پکارا جائے، جیسے اے دوست! <b>اسم ذات</b> اصل چیز کا نام ہے، جیسے کتاب۔ <b>اسم صفت</b> خوبی بتاتا ہے، جیسے اچھا۔ <b>اسم عدد</b> گنتی بتاتا ہے، جیسے پانچ۔ <b>اسم ظرف</b> وقت یا جگہ بتاتا ہے، جیسے صبح، یہاں۔ <b>اسم استفہام</b> سوال کے لیے آتا ہے، جیسے کون، کیا۔</p><ul><li>علی — اسم علم</li><li>وہ — اسم ضمیر</li><li>کون — اسم استفہام</li></ul></div>",
+      "quickCheck": [
+        {
+          "prompt": "جملے ’’علی اسکول گیا۔‘‘ میں ’’علی‘‘ کیا ہے؟",
+          "options": [
+            "اسم نکرہ",
+            "اسم ضمیر",
+            "اسم اشارہ",
+            "اسم علم"
+          ],
+          "correctIndex": 3,
+          "explanation": "علی خاص نام ہے، اس لیے اسم علم ہے۔"
+        },
+        {
+          "prompt": "جملے ’’وہ صبح آیا۔‘‘ میں ’’صبح‘‘ کیا ہے؟",
+          "options": [
+            "اسم عدد",
+            "اسم ظرف",
+            "اسم صفت",
+            "اسم موصول"
+          ],
+          "correctIndex": 1,
+          "explanation": "صبح وقت بتاتا ہے، اس لیے اسم ظرف ہے۔"
+        }
+      ],
+      "questions": [
+        {
+          "prompt": "جملے ’’یہ کتاب میری ہے۔‘‘ میں ’’یہ‘‘ کیا ہے؟",
+          "options": [
+            "اسم صفت",
+            "اسم علم",
+            "اسم اشارہ",
+            "اسم عدد"
+          ],
+          "correctIndex": 2,
+          "explanation": "یہ اشارہ کرتا ہے، اس لیے اسم اشارہ ہے۔"
+        },
+        {
+          "prompt": "جملے ’’جو محنت کرتا ہے وہ کامیاب ہوتا ہے۔‘‘ میں ’’جو‘‘ کیا ہے؟",
+          "options": [
+            "اسم موصول",
+            "اسم استفہام",
+            "اسم منادیٰ",
+            "اسم ذات"
+          ],
+          "correctIndex": 0,
+          "explanation": "جو دو جملوں کو جوڑتا ہے، اس لیے اسم موصول ہے۔"
+        },
+        {
+          "prompt": "جملے ’’اے دوست! ادھر آؤ۔‘‘ میں ’’دوست‘‘ کیا ہے؟",
+          "options": [
+            "اسم صفت",
+            "اسم منادیٰ",
+            "اسم عدد",
+            "اسم ظرف"
+          ],
+          "correctIndex": 1,
+          "explanation": "دوست کو پکارا گیا ہے، اس لیے اسم منادیٰ ہے۔"
+        },
+        {
+          "prompt": "جملے ’’پانچ کتابیں میز پر ہیں۔‘‘ میں ’’پانچ‘‘ کیا ہے؟",
+          "options": [
+            "اسم ذات",
+            "اسم ضمیر",
+            "اسم اشارہ",
+            "اسم عدد"
+          ],
+          "correctIndex": 3,
+          "explanation": "پانچ گنتی بتاتا ہے، اس لیے اسم عدد ہے۔"
+        },
+        {
+          "prompt": "جملے ’’کون آیا ہے؟‘‘ میں ’’کون‘‘ کیا ہے؟",
+          "options": [
+            "اسم استفہام",
+            "اسم موصول",
+            "اسم علم",
+            "اسم صفت"
+          ],
+          "correctIndex": 0,
+          "explanation": "کون سوال کے لیے آیا ہے، اس لیے اسم استفہام ہے۔"
+        },
+        {
+          "prompt": "جملے ’’وہ میرا دوست ہے۔‘‘ میں ’’وہ‘‘ کیا ہے؟",
+          "options": [
+            "اسم عدد",
+            "اسم علم",
+            "اسم ضمیر",
+            "اسم نکرہ"
+          ],
+          "correctIndex": 2,
+          "explanation": "وہ اسم کی جگہ آیا ہے، اس لیے اسم ضمیر ہے۔"
+        }
+      ]
+    }
+  ]
+}

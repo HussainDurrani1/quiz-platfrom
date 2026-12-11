@@ -1,0 +1,700 @@
+{
+  "description": "A friendly but tricky English exam for Grade 4, covering adjectives, adverbs, similes and metaphors, reading comprehension, informal letters, and descriptive writing.",
+  "grade": 4,
+  "id": "grade4-english",
+  "settings": {
+    "feedback": "instant",
+    "requireLessons": true,
+    "tabSwitchLimit": 3
+  },
+  "subject": "English",
+  "title": "Grade 4 English",
+  "topics": [
+    {
+      "id": "adjectives-and-degrees",
+      "lang": "en",
+      "lesson": "<p>Adjectives describe nouns. Use the <strong>comparative</strong> to compare two things, often with <em>than</em>, and the <strong>superlative</strong> for the most of all, often with <em>the</em>. Some adjectives change in special ways, so learn them by heart!</p><ul><li>tall, taller, tallest</li><li>good, better, best</li><li>bad, worse, worst</li><li>far, farther, farthest</li><li>little, less, least</li><li>many, more, most</li></ul><p>Never say <em>more better</em> or <em>most best</em>.</p>",
+      "questions": [
+        {
+          "correctIndex": 2,
+          "explanation": "Use 'smartest' with 'the' for the most of all.",
+          "options": [
+            "smart",
+            "smarter",
+            "smartest",
+            "more smart"
+          ],
+          "prompt": "Sara is the ___ girl in our class."
+        },
+        {
+          "correctIndex": 0,
+          "explanation": "The comparative of 'bad' is 'worse'.",
+          "options": [
+            "worse",
+            "worst",
+            "badder",
+            "more bad"
+          ],
+          "prompt": "Today's weather is ___ than yesterday's weather."
+        },
+        {
+          "correctIndex": 3,
+          "explanation": "The superlative of 'far' is 'farthest'.",
+          "options": [
+            "far",
+            "farther",
+            "most far",
+            "farthest"
+          ],
+          "prompt": "Of all the planets we studied, that one is the ___ from the Sun."
+        },
+        {
+          "correctIndex": 1,
+          "explanation": "The comparative of 'little' is 'less'.",
+          "options": [
+            "little",
+            "less",
+            "least",
+            "littler"
+          ],
+          "prompt": "I have ___ water in my bottle than you have in yours."
+        },
+        {
+          "correctIndex": 2,
+          "explanation": "The superlative of 'many' is 'most'.",
+          "options": [
+            "many",
+            "more",
+            "most",
+            "muchest"
+          ],
+          "prompt": "Our class has the ___ students in the whole school."
+        },
+        {
+          "correctIndex": 0,
+          "explanation": "Use 'better' with 'than' to compare two things.",
+          "options": [
+            "better",
+            "best",
+            "gooder",
+            "most good"
+          ],
+          "prompt": "Your handwriting is ___ than mine now."
+        }
+      ],
+      "quickCheck": [
+        {
+          "correctIndex": 3,
+          "explanation": "We use 'taller' with 'than' to compare two people.",
+          "options": [
+            "tall",
+            "tallest",
+            "most tall",
+            "taller"
+          ],
+          "prompt": "Ali is ___ than his younger brother."
+        },
+        {
+          "correctIndex": 2,
+          "explanation": "Good changes to better, then best.",
+          "options": [
+            "good",
+            "better",
+            "best",
+            "gooder"
+          ],
+          "prompt": "What is the superlative form of 'good'?"
+        }
+      ],
+      "title": "Adjectives & Degrees"
+    },
+    {
+      "id": "adjectives-quality-vs-quantity",
+      "lang": "en",
+      "lesson": "<p>Adjectives of <strong>quality</strong> tell us what someone or something is like. Adjectives of <strong>quantity</strong> tell us how much or how many, but not the exact number.</p><ul><li>Quality: a <em>beautiful</em> garden, a <em>brave</em> firefighter, a <em>kind</em> teacher</li><li>Quantity: <em>some</em> rice, <em>many</em> books, <em>few</em> chairs, <em>enough</em> water, <em>several</em> birds</li></ul><p>Ask yourself: does the word describe it, or count it?</p>",
+      "questions": [
+        {
+          "correctIndex": 3,
+          "explanation": "'Several' gives an idea of number, so it shows quantity.",
+          "options": [
+            "What the birds look like",
+            "Where the birds are",
+            "When the birds came",
+            "How many birds there are"
+          ],
+          "prompt": "In 'several birds sat on the roof', what does 'several' tell us?"
+        },
+        {
+          "correctIndex": 2,
+          "explanation": "'Brave' describes what the boy is like.",
+          "options": [
+            "She ate some rice.",
+            "We need a few chairs.",
+            "He is a brave boy.",
+            "There is enough milk."
+          ],
+          "prompt": "Which sentence uses an adjective of quality?"
+        },
+        {
+          "correctIndex": 0,
+          "explanation": "'Few' tells us about the number of students.",
+          "options": [
+            "It tells how many students",
+            "It tells what students look like",
+            "It tells where students live",
+            "It tells how students feel"
+          ],
+          "prompt": "Why is 'few' an adjective of quantity in 'few students were absent'?"
+        },
+        {
+          "correctIndex": 3,
+          "explanation": "'Honest' describes a quality, not a quantity.",
+          "options": [
+            "many",
+            "few",
+            "several",
+            "honest"
+          ],
+          "prompt": "Which word is NOT an adjective of quantity?"
+        },
+        {
+          "correctIndex": 0,
+          "explanation": "'Enough' tells us how much food there is.",
+          "options": [
+            "amount of food",
+            "taste of food",
+            "colour of food",
+            "smell of food"
+          ],
+          "prompt": "In 'We have enough food for everyone', 'enough' tells us about the ___."
+        },
+        {
+          "correctIndex": 2,
+          "explanation": "Both 'kind' and 'clever' describe what someone is like.",
+          "options": [
+            "some and many",
+            "few and enough",
+            "kind and clever",
+            "several and few"
+          ],
+          "prompt": "Which pair contains two adjectives of quality?"
+        }
+      ],
+      "quickCheck": [
+        {
+          "correctIndex": 1,
+          "explanation": "'Beautiful' tells us what something is like.",
+          "options": [
+            "some",
+            "beautiful",
+            "many",
+            "few"
+          ],
+          "prompt": "Which word is an adjective of quality?"
+        },
+        {
+          "correctIndex": 0,
+          "explanation": "'Enough' tells us how much there is.",
+          "options": [
+            "enough",
+            "brave",
+            "happy",
+            "tall"
+          ],
+          "prompt": "Which word is an adjective of quantity?"
+        }
+      ],
+      "title": "Adjectives of Quality vs Quantity"
+    },
+    {
+      "id": "adverbs-and-their-types",
+      "lang": "en",
+      "lesson": "<p>Adverbs give more information about a verb, an adjective, or another adverb. They can tell us different things.</p><ul><li><strong>Place</strong> (where?): here, inside, everywhere</li><li><strong>Time</strong> (when?): yesterday, soon, always</li><li><strong>Manner</strong> (how?): quickly, gently, bravely</li><li><strong>Degree</strong> (how much or how nearly?): very, almost, nearly</li><li><strong>Certainty</strong> (how sure?): certainly, probably, surely</li></ul><p>Remember: <em>almost</em> means nearly, but <em>certainly</em> means surely.</p>",
+      "questions": [
+        {
+          "correctIndex": 3,
+          "explanation": "'Almost' means nearly, so it shows degree, not certainty.",
+          "options": [
+            "Manner",
+            "Place",
+            "Time",
+            "Degree"
+          ],
+          "prompt": "In 'He almost fell off his bicycle', what type of adverb is 'almost'?"
+        },
+        {
+          "correctIndex": 2,
+          "explanation": "'Certainly' shows we are very sure.",
+          "options": [
+            "Degree",
+            "Place",
+            "Certainty",
+            "Manner"
+          ],
+          "prompt": "In 'We will certainly win the match', what type of adverb is 'certainly'?"
+        },
+        {
+          "correctIndex": 3,
+          "explanation": "'Probably' shows how sure we are, so it shows certainty.",
+          "options": [
+            "Time",
+            "Manner",
+            "Place",
+            "Certainty"
+          ],
+          "prompt": "In 'It will probably rain tonight', what type of adverb is 'probably'?"
+        },
+        {
+          "correctIndex": 0,
+          "explanation": "'Nearly' means almost, so it is an adverb of degree.",
+          "options": [
+            "Degree",
+            "Certainty",
+            "Place",
+            "Time"
+          ],
+          "prompt": "In 'She nearly won the race', what type of adverb is 'nearly'?"
+        },
+        {
+          "correctIndex": 1,
+          "explanation": "'Inside' tells us where to come.",
+          "options": [
+            "Time",
+            "Place",
+            "Manner",
+            "Degree"
+          ],
+          "prompt": "In 'Please come inside', what type of adverb is 'inside'?"
+        },
+        {
+          "correctIndex": 0,
+          "explanation": "'Gently' tells how, so it is an adverb of manner.",
+          "options": [
+            "gently",
+            "tomorrow",
+            "there",
+            "certainly"
+          ],
+          "prompt": "Which adverb tells us how something was done?"
+        }
+      ],
+      "quickCheck": [
+        {
+          "correctIndex": 2,
+          "explanation": "'Quickly' tells how she ran, so it is an adverb of manner.",
+          "options": [
+            "where she ran",
+            "when she ran",
+            "how she ran",
+            "how sure we are"
+          ],
+          "prompt": "In 'She ran quickly', the adverb 'quickly' tells us ___."
+        },
+        {
+          "correctIndex": 0,
+          "explanation": "'Yesterday' is an adverb of time.",
+          "options": [
+            "yesterday",
+            "here",
+            "quickly",
+            "very"
+          ],
+          "prompt": "Which adverb tells us when something happened?"
+        }
+      ],
+      "title": "Adverbs & Their Types"
+    },
+    {
+      "id": "simile-vs-metaphor",
+      "lang": "en",
+      "lesson": "<p>A <strong>simile</strong> compares two things using <em>like</em> or <em>as</em>. A <strong>metaphor</strong> says one thing <em>is</em> another thing, without using like or as.</p><ul><li>Simile: He is as brave as a lion.</li><li>Simile: Her voice sounds like a bell.</li><li>Metaphor: Time is a thief.</li><li>Metaphor: The classroom was a zoo.</li></ul><p>Watch out: 'I like mangoes' is not a simile, because nothing is being compared.</p>",
+      "questions": [
+        {
+          "correctIndex": 3,
+          "explanation": "Her smile is called sunshine directly, without like or as.",
+          "options": [
+            "simile",
+            "command",
+            "question",
+            "metaphor"
+          ],
+          "prompt": "'Her smile was sunshine on a rainy day' is a ___."
+        },
+        {
+          "correctIndex": 2,
+          "explanation": "It compares him to the wind using 'like'.",
+          "options": [
+            "metaphor",
+            "question",
+            "simile",
+            "command"
+          ],
+          "prompt": "'He runs like the wind' is a ___."
+        },
+        {
+          "correctIndex": 1,
+          "explanation": "It compares eyes to stars using 'like'.",
+          "options": [
+            "The moon is a silver coin.",
+            "Her eyes sparkled like stars.",
+            "His heart is stone.",
+            "The snow is a white blanket."
+          ],
+          "prompt": "Which sentence is a simile?"
+        },
+        {
+          "correctIndex": 3,
+          "explanation": "The classroom is called a zoo directly, without like or as.",
+          "options": [
+            "It is as cold as ice.",
+            "She sings like a bird.",
+            "He is as tall as a tree.",
+            "Our classroom was a zoo."
+          ],
+          "prompt": "Which sentence is a metaphor?"
+        },
+        {
+          "correctIndex": 2,
+          "explanation": "A simile must compare two things; here 'like' just means enjoy.",
+          "options": [
+            "It is too short.",
+            "It has no adjective.",
+            "It shows liking, not a comparison.",
+            "It is about food."
+          ],
+          "prompt": "Why is 'I like mangoes' NOT a simile?"
+        },
+        {
+          "correctIndex": 1,
+          "explanation": "A heart of stone means someone is cold and unkind.",
+          "options": [
+            "His heart is really made of rock.",
+            "He is unkind and does not care.",
+            "He is very strong.",
+            "He loves collecting stones."
+          ],
+          "prompt": "What does the metaphor 'He has a heart of stone' mean?"
+        }
+      ],
+      "quickCheck": [
+        {
+          "correctIndex": 0,
+          "explanation": "It uses 'as ... as' to compare, so it is a simile.",
+          "options": [
+            "simile",
+            "metaphor",
+            "question",
+            "command"
+          ],
+          "prompt": "'He is as brave as a lion' is a ___."
+        },
+        {
+          "correctIndex": 1,
+          "explanation": "It says time is a thief directly, so it is a metaphor.",
+          "options": [
+            "simile",
+            "metaphor",
+            "question",
+            "command"
+          ],
+          "prompt": "'Time is a thief' is a ___."
+        }
+      ],
+      "title": "Simile vs Metaphor"
+    },
+    {
+      "id": "reading-comprehension",
+      "lang": "en",
+      "lesson": "<p>Read this unseen passage carefully, then answer the questions. Look back at the passage whenever you need to!</p><blockquote style=\"border-left:4px solid #4caf50;background:#f4fbf4;padding:12px 16px;margin:12px 0;border-radius:6px;\">On Saturday morning, Zara visited the little seed library at the end of her street. Instead of books, its wooden shelves held paper packets of tomato, mint, and sunflower seeds. A kind librarian, Mr. Khan, showed her how to choose two packets and write her name in a green notebook. 'Take seeds now,' he smiled, 'and bring back new seeds after your plants grow.' Zara chose sunflowers because her balcony was sunny. At home, she planted them in an old blue pot and watered them every morning. Two weeks later, tiny green shoots pushed through the soil. Zara clapped with joy. She promised to save some seeds for other children, so the library would never be empty.</blockquote>",
+      "questions": [
+        {
+          "correctIndex": 0,
+          "explanation": "The shelves held packets of tomato, mint, and sunflower seeds.",
+          "options": [
+            "Paper packets of seeds",
+            "Old blue pots",
+            "Green notebooks",
+            "Pictures of flowers"
+          ],
+          "prompt": "What did the shelves of the seed library hold instead of books?"
+        },
+        {
+          "correctIndex": 2,
+          "explanation": "Sunflowers need sunshine, and her balcony was sunny.",
+          "options": [
+            "They were the biggest packets.",
+            "Mr. Khan told her to take them.",
+            "Her balcony was sunny.",
+            "She wanted to cook with them."
+          ],
+          "prompt": "Why did Zara choose sunflower seeds?"
+        },
+        {
+          "correctIndex": 3,
+          "explanation": "People return new seeds after their plants grow, so others can use them.",
+          "options": [
+            "People buy seeds with money.",
+            "Mr. Khan plants every seed himself.",
+            "Children bring books to exchange.",
+            "People take seeds and later bring back new seeds."
+          ],
+          "prompt": "How does the seed library keep working?"
+        },
+        {
+          "correctIndex": 1,
+          "explanation": "Shoots are the tiny new green parts of a growing plant.",
+          "options": [
+            "Old shoes",
+            "Tiny new plants growing up",
+            "Packets of seeds",
+            "Drops of water"
+          ],
+          "prompt": "In the passage, what does the word 'shoots' mean?"
+        },
+        {
+          "correctIndex": 1,
+          "explanation": "He patiently showed Zara what to do.",
+          "options": [
+            "He kept a green notebook.",
+            "He showed Zara how to choose packets and write her name.",
+            "He stood near wooden shelves.",
+            "He smiled only once."
+          ],
+          "prompt": "Which detail shows that Mr. Khan was kind and helpful?"
+        },
+        {
+          "correctIndex": 2,
+          "explanation": "Saving seeds for others shows she wants the library to help everyone.",
+          "options": [
+            "She wants to keep all the seeds herself.",
+            "She is tired of gardening.",
+            "She wants other children to enjoy the library too.",
+            "She will never visit the library again."
+          ],
+          "prompt": "What can we infer from Zara's promise at the end?"
+        }
+      ],
+      "quickCheck": [
+        {
+          "correctIndex": 1,
+          "explanation": "The passage says it was at the end of her street.",
+          "options": [
+            "Inside Zara's school",
+            "At the end of Zara's street",
+            "Next to a big park",
+            "In Mr. Khan's house"
+          ],
+          "prompt": "Where was the seed library?"
+        },
+        {
+          "correctIndex": 2,
+          "explanation": "Zara chose sunflowers for her sunny balcony.",
+          "options": [
+            "Tomato seeds",
+            "Mint seeds",
+            "Sunflower seeds",
+            "Rose seeds"
+          ],
+          "prompt": "Which seeds did Zara choose?"
+        }
+      ],
+      "title": "Reading Comprehension"
+    },
+    {
+      "id": "informal-letter-writing",
+      "lang": "en",
+      "lesson": "<p>An informal letter is a friendly letter to family or friends. Its parts always come in the same order.</p><ul><li><strong>Address and date</strong> at the top</li><li><strong>Greeting:</strong> Dear Ayesha,</li><li><strong>Body:</strong> your news, questions, and feelings</li><li><strong>Closing:</strong> Your loving friend,</li><li><strong>Name:</strong> Zara</li></ul><p>Keep the tone warm and friendly, just like talking to someone you love.</p>",
+      "questions": [
+        {
+          "correctIndex": 3,
+          "explanation": "Start with address and date, and end with closing and name.",
+          "options": [
+            "Greeting, address and date, name, body, closing",
+            "Body, greeting, closing, address and date, name",
+            "Name, closing, body, greeting, address and date",
+            "Address and date, greeting, body, closing, name"
+          ],
+          "prompt": "Which is the correct order of an informal letter?"
+        },
+        {
+          "correctIndex": 1,
+          "explanation": "A friendly greeting and kind wish suit a best friend.",
+          "options": [
+            "Respected Sir, I beg to state that...",
+            "Dear Ayesha, I hope you are well and happy.",
+            "To whom it may concern...",
+            "Applications are invited for the post..."
+          ],
+          "prompt": "Which is the best opening line for a letter to your best friend?"
+        },
+        {
+          "correctIndex": 0,
+          "explanation": "'Dear Uncle' is warm and right for family.",
+          "options": [
+            "Dear Uncle,",
+            "Respected Manager,",
+            "Hello shopkeeper,",
+            "Dear Sir or Madam,"
+          ],
+          "prompt": "Which greeting is best for a letter to your uncle?"
+        },
+        {
+          "correctIndex": 1,
+          "explanation": "'With lots of love' is friendly and informal.",
+          "options": [
+            "Yours faithfully,",
+            "With lots of love,",
+            "Yours obediently,",
+            "Respectfully submitted,"
+          ],
+          "prompt": "Which closing is best for an informal letter to your cousin?"
+        },
+        {
+          "correctIndex": 2,
+          "explanation": "The body shares your news and asks about the reader.",
+          "options": [
+            "Only your address again",
+            "A list of prices",
+            "Your news, feelings, and questions for the reader",
+            "The date written many times"
+          ],
+          "prompt": "What should the body of an informal letter mostly contain?"
+        },
+        {
+          "correctIndex": 0,
+          "explanation": "The address and date sit at the top, before the greeting.",
+          "options": [
+            "At the top of the letter",
+            "In the middle of the body",
+            "After your name",
+            "On the envelope only"
+          ],
+          "prompt": "Where do the address and date belong in an informal letter?"
+        }
+      ],
+      "quickCheck": [
+        {
+          "correctIndex": 1,
+          "explanation": "The address and date go at the very top.",
+          "options": [
+            "The greeting",
+            "The address and date",
+            "The closing",
+            "Your name"
+          ],
+          "prompt": "What comes first in an informal letter?"
+        },
+        {
+          "correctIndex": 0,
+          "explanation": "'Your loving friend' is a warm, friendly closing.",
+          "options": [
+            "Your loving friend,",
+            "Dear friend,",
+            "Chapter one,",
+            "Once upon a time,"
+          ],
+          "prompt": "Which closing fits best just before your name in a letter to a friend?"
+        }
+      ],
+      "title": "Informal Letter Writing"
+    },
+    {
+      "id": "descriptive-writing",
+      "lang": "en",
+      "lesson": "<p>Descriptive writing paints a picture with words. Use strong adjectives and adverbs, and appeal to the senses: sight, sound, smell, taste, and touch.</p><ul><li>Weak: The cake was nice.</li><li>Strong: The warm, chocolatey cake melted sweetly on my tongue.</li><li>Instead of <em>big</em>, try <em>enormous</em> or <em>gigantic</em>.</li><li>Instead of <em>nice</em>, try <em>delightful</em> or <em>lovely</em>.</li></ul><p>Begin with an exciting opening and end with a feeling to remember.</p>",
+      "questions": [
+        {
+          "correctIndex": 2,
+          "explanation": "'Wild and crashing' helps us picture and hear the sea.",
+          "options": [
+            "nice",
+            "good",
+            "wild and crashing",
+            "okay"
+          ],
+          "prompt": "Which adjective best describes a stormy sea in descriptive writing?"
+        },
+        {
+          "correctIndex": 0,
+          "explanation": "'Softly' tells how the rain fell, adding description.",
+          "options": [
+            "softly",
+            "yesterday",
+            "there",
+            "certainly"
+          ],
+          "prompt": "Which adverb best completes this descriptive sentence? 'The rain fell ___ on the tin roof.'"
+        },
+        {
+          "correctIndex": 1,
+          "explanation": "It describes how the bread smelled.",
+          "options": [
+            "The bell rang loudly.",
+            "The fresh bread smelled warm and buttery.",
+            "The stone felt rough.",
+            "The sky looked bright blue."
+          ],
+          "prompt": "Which sentence appeals to the sense of smell?"
+        },
+        {
+          "correctIndex": 2,
+          "explanation": "It paints an exciting picture right from the start.",
+          "options": [
+            "Beaches have sand.",
+            "I went somewhere.",
+            "Golden waves danced and sparkled under the morning sun.",
+            "This is my essay."
+          ],
+          "prompt": "Which is the best opening line for a description of a beach?"
+        },
+        {
+          "correctIndex": 3,
+          "explanation": "It ends with a warm feeling the reader can remember.",
+          "options": [
+            "That is all.",
+            "Gardens have plants.",
+            "The end.",
+            "I will always remember its sweet, peaceful smell."
+          ],
+          "prompt": "Which is the best closing line for a description of your grandmother's garden?"
+        },
+        {
+          "correctIndex": 2,
+          "explanation": "'Delicious and creamy' tells us much more than 'nice'.",
+          "options": [
+            "The cake was nice.",
+            "The cake was okay.",
+            "The cake was delicious and creamy.",
+            "The cake was there."
+          ],
+          "prompt": "Which sentence replaces 'nice' with a stronger, more descriptive word?"
+        }
+      ],
+      "quickCheck": [
+        {
+          "correctIndex": 1,
+          "explanation": "It uses strong adjectives and an adverb to paint a picture.",
+          "options": [
+            "The dog ran.",
+            "The tiny, muddy puppy splashed happily through the puddles.",
+            "There was a dog.",
+            "I saw an animal."
+          ],
+          "prompt": "Which sentence is the most descriptive?"
+        },
+        {
+          "correctIndex": 3,
+          "explanation": "'Enormous' means very, very big.",
+          "options": [
+            "small",
+            "thin",
+            "quiet",
+            "enormous"
+          ],
+          "prompt": "Which is a stronger word for 'big'?"
+        }
+      ],
+      "title": "Descriptive Writing"
+    }
+  ]
+}

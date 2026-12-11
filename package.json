@@ -1,0 +1,1 @@
+{"dependencies":{"@vercel/blob":"^2.0.0"},"description":"Tracked quiz/exam platform: exams are JSON data, attempts stored in Vercel Blob (free tier).","engines":{"node":">=18"},"name":"quiz-platform","private":true,"scripts":{"dev":"node dev-server.mjs"},"type":"module","version":"1.0.0"}

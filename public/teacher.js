@@ -34,7 +34,7 @@ export async function viewAdmin() {
   }
 
   app.innerHTML = '<div class="card muted">Loading teacher dashboard…</div>';
-  let exams, attempts;
+  let exams, attempts, storageWarning;
   try {
     const [exRes, atRes] = await Promise.all([
       adminApi('/api/admin?action=exams'),
@@ -42,6 +42,7 @@ export async function viewAdmin() {
     ]);
     exams = exRes.exams;
     attempts = atRes.attempts;
+    storageWarning = atRes.storageWarning || exRes.storageWarning;
   } catch (e) {
     sessionStorage.removeItem('adminPw');
     app.innerHTML = `<div class="card"><h2>Session expired</h2><p class="muted">${esc(e.message)}</p><button class="btn" onclick="location.reload()">Log in again</button></div>`;
@@ -65,6 +66,8 @@ export async function viewAdmin() {
         <button class="btn sm ghost" id="logoutBtn">Log out</button>
       </div>
     </div>
+
+    ${storageWarning ? `<div class="feedback bad" style="margin-top:12px">⚠️ ${esc(storageWarning)}</div>` : ''}
 
     <div class="kpi-grid">
       <div class="kpi-card"><div class="kpi-val">${attempts.length}</div><div class="kpi-lbl">Total Attempts</div></div>

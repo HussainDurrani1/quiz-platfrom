@@ -1200,12 +1200,20 @@ async function finishExam(autoSubmitted = false) {
     sessionStorage.removeItem('qp_alive_' + S.attemptId);
 
     const wrong = (attempt.answers || []).filter((a) => !a.correct);
+    const unanswered = Math.max(0, (attempt.totalQuestions || 0) - (attempt.answered || 0));
+    const isPerfect = unanswered === 0 && wrong.length === 0 && attempt.totalQuestions > 0;
+    const statusChip = attempt.autoSubmitted
+      ? '<span class="chip bad">Auto-submitted</span>'
+      : unanswered > 0
+        ? `<span class="chip warn">Submitted (${attempt.answered}/${attempt.totalQuestions} answered)</span>`
+        : '<span class="chip ok">Completed</span>';
+
     app.innerHTML = `
       <div class="card" style="text-align:center">
         <div class="chips" style="justify-content:center">
           <span class="chip">${esc(attempt.student)}</span>
           <span class="chip neutral">Attempt #${attempt.attemptNumber}</span>
-          ${attempt.autoSubmitted ? '<span class="chip bad">Auto-submitted</span>' : '<span class="chip ok">Completed</span>'}
+          ${statusChip}
         </div>
         <div class="score-big" style="margin:10px 0 4px">${attempt.score} / ${attempt.totalQuestions}</div>
         <p style="font-size:18px;margin:4px 0"><b>${attempt.percent}%</b> — ${
@@ -1243,7 +1251,11 @@ async function finishExam(autoSubmitted = false) {
               <div class="small" style="color:var(--ok)">Correct answer: ${esc(a.options?.[a.correctIndex])}</div>
               ${a.explanation ? `<div class="muted small" style="margin-top:3px">${esc(a.explanation)}</div>` : ''}
             </div>`).join('')}
-        </div>` : '<div class="card feedback ok">🎉 Perfect score — no mistakes!</div>'}
+        </div>` : isPerfect
+          ? '<div class="card feedback ok">🎉 Perfect score — no mistakes!</div>'
+          : attempt.answered === 0
+            ? '<div class="card warnbox">No questions were answered in this attempt.</div>'
+            : `<div class="card feedback info">✓ No mistakes in the ${attempt.answered} answered question(s) (${unanswered} question(s) left unanswered).</div>`}
 
       <div class="row">
         <a class="btn" href="#/exam/${esc(S.exam.id)}">Take test again</a>

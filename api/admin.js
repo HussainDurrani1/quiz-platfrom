@@ -1,7 +1,14 @@
 // Teacher/admin API. Every call needs header x-admin-password matching
 // env ADMIN_PASSWORD. Actions via ?action= or body.action.
 import { allExams, examSummary, getExam, validateExam } from '../lib/exams.js';
-import { putJSON, getJSON, listKeys, deleteKey } from '../lib/store.js';
+import { putJSON, getJSON, listKeys, deleteKey, usingBlob, isVercel } from '../lib/store.js';
+
+function storageWarning() {
+  if (isVercel && !usingBlob) {
+    return 'Vercel Blob storage is not connected (missing BLOB_STORE_ID / BLOB_READ_WRITE_TOKEN). Go to Vercel Project -> Storage -> Connect a Blob Store, then redeploy so student progress can be saved.';
+  }
+  return null;
+}
 
 function authed(req) {
   const pw = process.env.ADMIN_PASSWORD;
@@ -42,7 +49,7 @@ export default async function handler(req, res) {
         const ty = y.lastCheckedAt || y.finishedAt || y.lastActivityAt || y.startedAt || '';
         return ty.localeCompare(tx);
       });
-      return res.status(200).json({ attempts });
+      return res.status(200).json({ attempts, storageWarning: storageWarning() });
     }
 
     if (action === 'attempt') {
@@ -70,7 +77,7 @@ export default async function handler(req, res) {
 
     if (action === 'exams') {
       const exams = await allExams();
-      return res.status(200).json({ exams: exams.map(examSummary) });
+      return res.status(200).json({ exams: exams.map(examSummary), storageWarning: storageWarning() });
     }
 
     if (action === 'exam') { // full exam incl. answers, for editing

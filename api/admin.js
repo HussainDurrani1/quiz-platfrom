@@ -1,6 +1,6 @@
 // Teacher/admin API. Every call needs header x-admin-password matching
 // env ADMIN_PASSWORD. Actions via ?action= or body.action.
-import { allExams, examSummary, getExam, validateExam } from '../lib/exams.js';
+import { allExams, examSummary, getExam, validateExam, computeRewards, invalidateExamCache } from '../lib/exams.js';
 import { putJSON, getJSON, listKeys, deleteKey, usingBlob, isVercel } from '../lib/store.js';
 
 function storageWarning() {
@@ -26,9 +26,11 @@ export default async function handler(req, res) {
 
     if (action === 'attempts') {
       const keys = (await listKeys('attempts/')).filter((k) => k.endsWith('.json'));
+      const docs = await Promise.all(keys.map((k) => getJSON(k)));
       const attempts = [];
-      for (const key of keys) {
-        const a = await getJSON(key);
+      for (let i = 0; i < keys.length; i++) {
+        const a = docs[i];
+        const key = keys[i];
         if (!a) continue;
         const status = a.status || (a.finishedAt ? 'completed' : 'in_progress');
         if (req.query.exam && a.examId !== req.query.exam) continue;
@@ -41,6 +43,8 @@ export default async function handler(req, res) {
           lastCheckedAt: a.lastCheckedAt || a.finishedAt || null,
           siteCloses: Array.isArray(a.siteCloses) ? a.siteCloses : [],
           tabSwitches: Array.isArray(a.tabSwitches) ? a.tabSwitches : [],
+          rewards: a.rewards || computeRewards(a),
+          excludeFromLeaderboard: Boolean(a.excludeFromLeaderboard),
           key,
         });
       }
@@ -62,8 +66,22 @@ export default async function handler(req, res) {
           lastCheckedAt: a.lastCheckedAt || a.finishedAt || null,
           siteCloses: Array.isArray(a.siteCloses) ? a.siteCloses : [],
           tabSwitches: Array.isArray(a.tabSwitches) ? a.tabSwitches : [],
+          rewards: a.rewards || computeRewards(a),
+          excludeFromLeaderboard: Boolean(a.excludeFromLeaderboard),
         },
       });
+    }
+
+    if (action === 'toggleLeaderboardExclude' && req.method === 'POST') {
+      const key = String(req.body?.key || '');
+      if (!key.startsWith('attempts/') || !key.endsWith('.json')) {
+        return res.status(400).json({ error: 'Invalid attempt key' });
+      }
+      const a = await getJSON(key);
+      if (!a) return res.status(404).json({ error: 'Attempt not found' });
+      a.excludeFromLeaderboard = Boolean(req.body?.exclude);
+      await putJSON(key, a);
+      return res.status(200).json({ ok: true, excludeFromLeaderboard: a.excludeFromLeaderboard });
     }
 
     if (action === 'deleteAttempt' && req.method === 'POST') {
@@ -92,6 +110,7 @@ export default async function handler(req, res) {
       if (errs.length) return res.status(400).json({ error: errs.join('; ') });
       await deleteKey(`exams/${exam.id}.deleted.json`);
       await putJSON(`exams/${exam.id}.json`, exam);
+      invalidateExamCache(exam.id);
       return res.status(200).json({ ok: true, id: exam.id });
     }
 
@@ -100,6 +119,7 @@ export default async function handler(req, res) {
       if (!id) return res.status(400).json({ error: 'id required' });
       await deleteKey(`exams/${id}.json`);
       await putJSON(`exams/${id}.deleted.json`, { deletedAt: new Date().toISOString() });
+      invalidateExamCache(id);
       return res.status(200).json({ ok: true });
     }
 

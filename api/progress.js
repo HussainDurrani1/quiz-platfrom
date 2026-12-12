@@ -2,7 +2,7 @@
 // Supports starting an attempt, saving every 2-question "Check questions" batch,
 // recording lesson completion, logging tab/app switches and site closes (incl. mobile beacons),
 // resuming from server/device, and finishing an attempt.
-import { getExam } from '../lib/exams.js';
+import { getExam, gradeQuestion, computeRewards } from '../lib/exams.js';
 import { getJSON, putJSON, listKeys, slugify } from '../lib/store.js';
 
 function parseBody(req) {
@@ -86,6 +86,7 @@ function recomputeAttempt(exam, attempt) {
   attempt.score = score;
   attempt.answered = answered;
   attempt.percent = totalQuestions ? Math.round((score / totalQuestions) * 100) : 0;
+  attempt.rewards = computeRewards(attempt);
   return attempt;
 }
 
@@ -96,6 +97,7 @@ function sanitizeForStudent(exam, attempt) {
     ...attempt,
     score: undefined,
     percent: undefined,
+    rewards: undefined,
     perTopic: (attempt.perTopic || []).map((p) => ({
       topicIndex: p.topicIndex,
       topicId: p.topicId,
@@ -108,7 +110,9 @@ function sanitizeForStudent(exam, attempt) {
       topicIndex: a.topicIndex,
       topicTitle: a.topicTitle,
       questionIndex: a.questionIndex,
+      type: a.type || 'mcq',
       choice: a.choice,
+      text: a.text ?? null,
       seconds: a.seconds ?? null,
       checkedAt: a.checkedAt || null,
     })),
@@ -123,18 +127,20 @@ function gradeList(exam, topicIndex, rawAnswers, now) {
     const qi = Number(a.questionIndex);
     const q = topic.questions?.[qi];
     if (!q) continue;
-    const choice = Number(a.choice);
-    const ok = choice === q.correctIndex;
+    const res = gradeQuestion(q, a);
     graded.push({
       topicIndex,
       topicTitle: topic.title,
       questionIndex: qi,
+      type: res.type,
       prompt: q.prompt,
-      options: q.options,
-      choice,
-      correctIndex: q.correctIndex,
-      correct: ok,
-      explanation: q.explanation || '',
+      options: q.options || null,
+      choice: res.choice,
+      text: res.text,
+      correctIndex: res.correctIndex,
+      acceptedAnswers: res.acceptedAnswers || null,
+      correct: res.correct,
+      explanation: res.explanation,
       seconds: a.seconds ?? null,
       checkedAt: now,
     });
@@ -142,11 +148,11 @@ function gradeList(exam, topicIndex, rawAnswers, now) {
   return graded;
 }
 
-async function loadOrCreateAttempt(exam, student, attemptId, startedAt) {
+async function loadOrCreateAttempt(exam, student, attemptId, startedAt, preloaded = undefined) {
   const studentSlug = slugify(student);
   const id = attemptId || makeAttemptId();
   const key = `attempts/${exam.id}/${studentSlug}/${id}.json`;
-  const existing = await getJSON(key);
+  const existing = preloaded !== undefined ? preloaded : await getJSON(key);
   if (existing) return { key, attempt: existing, created: false };
 
   const prior = await listKeys(`attempts/${exam.id}/${studentSlug}/`);
@@ -179,20 +185,24 @@ export default async function handler(req, res) {
   try {
     if (req.method === 'GET') {
       const { examId, student, attemptId } = req.query || {};
-      const exam = examId && await getExam(examId);
-      if (!exam) return res.status(404).json({ error: 'Exam not found' });
       const studentSlug = slugify(student);
       if (attemptId) {
-        const a = await getJSON(`attempts/${exam.id}/${studentSlug}/${attemptId}.json`);
+        const [exam, a] = await Promise.all([
+          examId ? getExam(examId) : Promise.resolve(null),
+          examId ? getJSON(`attempts/${examId}/${studentSlug}/${attemptId}.json`) : Promise.resolve(null),
+        ]);
+        if (!exam) return res.status(404).json({ error: 'Exam not found' });
         if (!a) return res.status(404).json({ error: 'Attempt not found' });
         return res.status(200).json({ attempt: sanitizeForStudent(exam, a) });
       }
-      const keys = (await listKeys(`attempts/${exam.id}/${studentSlug}/`)).filter((k) => k.endsWith('.json'));
-      const candidates = [];
-      for (const k of keys) {
-        const a = await getJSON(k);
-        if (a && a.status === 'in_progress') candidates.push(a);
-      }
+      const [exam, rawKeys] = await Promise.all([
+        examId ? getExam(examId) : Promise.resolve(null),
+        examId ? listKeys(`attempts/${examId}/${studentSlug}/`) : Promise.resolve([]),
+      ]);
+      if (!exam) return res.status(404).json({ error: 'Exam not found' });
+      const keys = rawKeys.filter((k) => k.endsWith('.json'));
+      const docs = await Promise.all(keys.map((k) => getJSON(k)));
+      const candidates = docs.filter((a) => a && a.status === 'in_progress');
       candidates.sort((x, y) => (y.lastActivityAt || y.startedAt || '').localeCompare(x.lastActivityAt || x.startedAt || ''));
       const latest = candidates[0] || null;
       return res.status(200).json({ attempt: latest ? sanitizeForStudent(exam, latest) : null });
@@ -202,19 +212,23 @@ export default async function handler(req, res) {
 
     const b = parseBody(req);
     const action = b.action || 'checkBatch';
-    const exam = b.examId && await getExam(b.examId);
-    if (!exam) return res.status(404).json({ error: 'Exam not found' });
     const student = String(b.student || '').trim().slice(0, 60);
     if (!student) return res.status(400).json({ error: 'Student name is required' });
+    const studentSlug = slugify(student);
+    const attemptKey = b.attemptId ? `attempts/${b.examId}/${studentSlug}/${b.attemptId}.json` : null;
+
+    // Fetch exam and existing attempt in parallel to minimize latency
+    const [exam, preloadedAttempt] = await Promise.all([
+      b.examId ? getExam(b.examId) : Promise.resolve(null),
+      attemptKey ? getJSON(attemptKey) : Promise.resolve(null),
+    ]);
+    if (!exam) return res.status(404).json({ error: 'Exam not found' });
 
     const now = new Date().toISOString();
 
     if (action === 'trackEvent') {
-      if (!b.attemptId) return res.status(200).json({ ok: false, ignored: true });
-      const studentSlug = slugify(student);
-      const key = `attempts/${exam.id}/${studentSlug}/${b.attemptId}.json`;
-      const attempt = await getJSON(key);
-      if (!attempt) return res.status(200).json({ ok: false, ignored: true });
+      if (!attemptKey || !preloadedAttempt) return res.status(200).json({ ok: false, ignored: true });
+      const attempt = preloadedAttempt;
 
       if (b.replaceEventId) {
         attempt.tabSwitches = (attempt.tabSwitches || []).filter((e) => e.id !== b.replaceEventId);
@@ -230,11 +244,33 @@ export default async function handler(req, res) {
       }
       attempt.lastActivityAt = now;
       if (b.durationSeconds != null) attempt.durationSeconds = Math.max(attempt.durationSeconds || 0, Number(b.durationSeconds) || 0);
-      await putJSON(key, attempt);
+      await putJSON(attemptKey, attempt);
       return res.status(200).json({ ok: true });
     }
 
-    const { key, attempt } = await loadOrCreateAttempt(exam, student, b.attemptId, b.startedAt);
+    if (action === 'checkQuick') {
+      const topicIndex = Number(b.topicIndex);
+      const topic = exam.topics?.[topicIndex];
+      if (!topic) return res.status(400).json({ error: 'Invalid section/topicIndex' });
+      const quickQs = topic.quickCheck || [];
+      const picks = Array.isArray(b.answers) ? b.answers : [];
+      const results = quickQs.map((q, qi) => gradeQuestion(q, picks[qi] || {}));
+      const passed = results.length > 0 && results.every((r) => r.correct);
+      if (!passed) {
+        return res.status(200).json({ ok: true, passed: false, results });
+      }
+      const { key, attempt } = await loadOrCreateAttempt(exam, student, b.attemptId, b.startedAt, preloadedAttempt);
+      if (Array.isArray(b.lessons)) attempt.lessons = mergeLessons(attempt.lessons, b.lessons);
+      if (Array.isArray(b.tabSwitches)) attempt.tabSwitches = mergeEvents(attempt.tabSwitches, b.tabSwitches);
+      if (Array.isArray(b.siteCloses)) attempt.siteCloses = mergeEvents(attempt.siteCloses, b.siteCloses);
+      if (b.durationSeconds != null) attempt.durationSeconds = Math.max(attempt.durationSeconds || 0, Number(b.durationSeconds) || 0);
+      attempt.lastCheckedAt = now;
+      attempt.lastActivityAt = now;
+      await putJSON(key, attempt);
+      return res.status(200).json({ ok: true, passed: true, results, lastCheckedAt: now });
+    }
+
+    const { key, attempt } = await loadOrCreateAttempt(exam, student, b.attemptId, b.startedAt, preloadedAttempt);
 
     if (Array.isArray(b.lessons)) attempt.lessons = mergeLessons(attempt.lessons, b.lessons);
     if (Array.isArray(b.tabSwitches)) attempt.tabSwitches = mergeEvents(attempt.tabSwitches, b.tabSwitches);
@@ -243,6 +279,7 @@ export default async function handler(req, res) {
     attempt.lastActivityAt = now;
 
     if (action === 'start') {
+      if (b.shuffleState && !attempt.shuffleState) attempt.shuffleState = b.shuffleState;
       await putJSON(key, attempt);
       return res.status(200).json({ ok: true, attempt: sanitizeForStudent(exam, attempt) });
     }
@@ -269,8 +306,17 @@ export default async function handler(req, res) {
       const instant = exam.settings?.feedback === 'instant';
       const results = graded.map((g) => (
         instant
-          ? { questionIndex: g.questionIndex, choice: g.choice, correct: g.correct, correctIndex: g.correctIndex, explanation: g.explanation }
-          : { questionIndex: g.questionIndex, choice: g.choice, saved: true }
+          ? {
+              questionIndex: g.questionIndex,
+              type: g.type,
+              choice: g.choice,
+              text: g.text,
+              correct: g.correct,
+              correctIndex: g.correctIndex,
+              acceptedAnswers: g.acceptedAnswers,
+              explanation: g.explanation,
+            }
+          : { questionIndex: g.questionIndex, type: g.type, choice: g.choice, text: g.text, saved: true }
       ));
       const safe = sanitizeForStudent(exam, attempt);
       return res.status(200).json({
@@ -281,6 +327,7 @@ export default async function handler(req, res) {
         answered: safe.answered,
         totalQuestions: safe.totalQuestions,
         score: instant ? attempt.score : undefined,
+        rewards: instant ? attempt.rewards : undefined,
       });
     }
 
@@ -295,6 +342,7 @@ export default async function handler(req, res) {
       attempt.finishedAt = attempt.finishedAt || now;
       attempt.lastCheckedAt = now;
       attempt.autoSubmitted = Boolean(b.autoSubmitted || attempt.autoSubmitted);
+      if (b.autoSubmitReason) attempt.autoSubmitReason = String(b.autoSubmitReason);
       recomputeAttempt(exam, attempt);
       await putJSON(key, attempt);
       return res.status(200).json({ ok: true, attempt });

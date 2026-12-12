@@ -23,19 +23,49 @@ export default async function handler(req, res) {
       for (const key of keys) {
         const a = await getJSON(key);
         if (!a) continue;
+        const status = a.status || (a.finishedAt ? 'completed' : 'in_progress');
         if (req.query.exam && a.examId !== req.query.exam) continue;
+        if (req.query.status && status !== req.query.status) continue;
         if (req.query.student && !a.student.toLowerCase().includes(req.query.student.toLowerCase())) continue;
         const { answers, ...summary } = a;
-        attempts.push({ ...summary, key });
+        attempts.push({
+          ...summary,
+          status,
+          lastCheckedAt: a.lastCheckedAt || a.finishedAt || null,
+          siteCloses: Array.isArray(a.siteCloses) ? a.siteCloses : [],
+          tabSwitches: Array.isArray(a.tabSwitches) ? a.tabSwitches : [],
+          key,
+        });
       }
-      attempts.sort((x, y) => (y.finishedAt || '').localeCompare(x.finishedAt || ''));
+      attempts.sort((x, y) => {
+        const tx = x.lastCheckedAt || x.finishedAt || x.lastActivityAt || x.startedAt || '';
+        const ty = y.lastCheckedAt || y.finishedAt || y.lastActivityAt || y.startedAt || '';
+        return ty.localeCompare(tx);
+      });
       return res.status(200).json({ attempts });
     }
 
     if (action === 'attempt') {
       const a = await getJSON(req.query.key || '');
       if (!a) return res.status(404).json({ error: 'Attempt not found' });
-      return res.status(200).json({ attempt: a });
+      return res.status(200).json({
+        attempt: {
+          ...a,
+          status: a.status || (a.finishedAt ? 'completed' : 'in_progress'),
+          lastCheckedAt: a.lastCheckedAt || a.finishedAt || null,
+          siteCloses: Array.isArray(a.siteCloses) ? a.siteCloses : [],
+          tabSwitches: Array.isArray(a.tabSwitches) ? a.tabSwitches : [],
+        },
+      });
+    }
+
+    if (action === 'deleteAttempt' && req.method === 'POST') {
+      const key = String(req.body?.key || '');
+      if (!key.startsWith('attempts/') || !key.endsWith('.json')) {
+        return res.status(400).json({ error: 'Invalid attempt key' });
+      }
+      await deleteKey(key);
+      return res.status(200).json({ ok: true });
     }
 
     if (action === 'exams') {

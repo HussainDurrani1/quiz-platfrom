@@ -2,19 +2,26 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Quiz Platform</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Noto+Nastaliq+Urdu:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Nastaliq+Urdu:wght@400;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/style.css">
 </head>
 <body>
 <header class="topbar">
-  <a href="#/" class="brand">📚 Quiz Platform</a>
-  <a href="#/admin" class="teacher-link">Teacher</a>
+  <div class="topbar-inner">
+    <a href="#/" class="brand"><span class="brand-icon">📚</span><span>Quiz Platform</span></a>
+    <nav class="topnav">
+      <a href="#/" class="nav-link" id="navStudent">Tests</a>
+      <a href="#/admin" class="nav-link nav-teacher" id="navTeacher">Teacher Portal</a>
+    </nav>
+  </div>
 </header>
-<main id="app" class="wrap"><p class="muted">Loading…</p></main>
-<footer class="wrap muted small">Lessons and tests for students. Tab switching during a test is recorded and shown to your teacher.</footer>
-<script src="/app.js"></script>
+<main id="app" class="wrap"><div class="card muted">Loading…</div></main>
+<footer class="wrap footer muted small">
+  Progress is saved automatically every 2 questions when you click <b>Check questions</b>. Tab switches and closing the site are recorded for your teacher.
+</footer>
+<script type="module" src="/app.js"></script>
 </body>
 </html>

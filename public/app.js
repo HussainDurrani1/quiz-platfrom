@@ -7,7 +7,11 @@ export async function api(path, opts = {}) {
   const { headers, ...rest } = opts;
   const res = await fetch(path, { ...rest, headers: { 'content-type': 'application/json', ...(headers || {}) } });
   const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(data.error || ('Request failed: ' + res.status));
+  if (!res.ok) {
+    const err = new Error(data.error || ('Request failed: ' + res.status));
+    err.status = res.status;
+    throw err;
+  }
   return data;
 }
 export const post = (path, body, headers) => api(path, { method: 'POST', body: JSON.stringify(body), headers });
@@ -40,6 +44,34 @@ export function fmtDuration(sec) {
 // ---------- Device LocalStorage Persistence ----------
 const LS_PREFIX = 'qp_v2_attempt:';
 const LS_LAST_STUDENT = 'qp_v2_last_student';
+const LS_RESULTS = 'qp_v2_results';
+
+function saveCompletedResult(attempt) {
+  try {
+    const raw = JSON.parse(localStorage.getItem(LS_RESULTS) || '[]');
+    const list = Array.isArray(raw) ? raw : [];
+    const entry = {
+      attemptId: attempt.id,
+      examId: attempt.examId,
+      examTitle: attempt.examTitle,
+      student: attempt.student,
+      studentSlug: attempt.studentSlug || slugify(attempt.student),
+      score: attempt.score,
+      totalMarks: attempt.totalMarks || attempt.totalQuestions,
+      pendingReviewCount: attempt.pendingReviewCount || 0,
+      finishedAt: attempt.finishedAt || new Date().toISOString(),
+    };
+    const next = [entry, ...list.filter((x) => x.attemptId !== entry.attemptId)].slice(0, 15);
+    localStorage.setItem(LS_RESULTS, JSON.stringify(next));
+  } catch { /* ignore */ }
+}
+
+function listCompletedResults() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(LS_RESULTS) || '[]');
+    return Array.isArray(raw) ? raw : [];
+  } catch { return []; }
+}
 
 function storageKey(examId, student) {
   return `${LS_PREFIX}${examId}:${slugify(student)}`;
@@ -443,11 +475,30 @@ async function viewHome() {
   }
 
   const savedList = listLocalAttempts();
+  const completedResults = listCompletedResults();
   const examMap = new Map(exams.map((e) => [e.id, e]));
   const savedByExam = new Map();
   for (const st of savedList) {
     if (!savedByExam.has(st.examId)) savedByExam.set(st.examId, st);
   }
+
+  const resultsHtml = completedResults.length ? `
+    <div class="card" style="background:#f8fafc">
+      <div class="between" style="margin-bottom:8px">
+        <h2 style="margin:0">📄 My Submitted Results &amp; Teacher Marks</h2>
+        <span class="muted small">Tap to check teacher feedback &amp; marks</span>
+      </div>
+      <div class="grid-2" style="margin:8px 0 0">
+        ${completedResults.slice(0, 4).map((r) => `
+          <a class="card exam-card" style="padding:14px;text-decoration:none;color:inherit" href="#/result/${esc(r.examId)}/${esc(r.studentSlug)}/${esc(r.attemptId)}">
+            <div class="between">
+              <strong>${esc(r.examTitle)}</strong>
+              <span class="chip ${r.pendingReviewCount ? 'warn' : 'ok'}">${r.pendingReviewCount ? '⏳ Pending Marking' : `${r.score}/${r.totalMarks}`}</span>
+            </div>
+            <p class="muted small" style="margin:4px 0 0">Student: <b>${esc(r.student)}</b> · ${esc(fmtDateTime(r.finishedAt))}</p>
+          </a>`).join('')}
+      </div>
+    </div>` : '';
 
   const resumeHtml = savedList.length ? `
     <div class="card resume-card">
@@ -507,6 +558,7 @@ async function viewHome() {
       </span>
     </div>
     ${resumeHtml}
+    ${resultsHtml}
     <div class="grid-2">
       ${exams.length ? exams.map((e) => {
         const isPractice = e.settings?.feedback === 'instant';
@@ -877,6 +929,11 @@ function renderHub() {
   const allDone = total > 0 && answered >= total;
   const instant = exam.settings.feedback === 'instant';
   const requireLessons = exam.settings.requireLessons !== false;
+  const allFirst = requireLessons && exam.settings.conceptFlow === 'all-first';
+  const unpassedLessonIdx = allFirst
+    ? exam.topics.findIndex((t, ti) => (Boolean(t.lesson) || (t.quickCheck || []).length > 0) && !S.sections[ti]?.lessonPassed)
+    : -1;
+  const conceptsLocked = allFirst && unpassedLessonIdx !== -1;
 
   app.innerHTML = `
     <div class="card hero-card">
@@ -889,10 +946,21 @@ function renderHub() {
       </div>
       <div class="chips" id="liveTrackingStrip">${renderTrackingChips()}</div>
       <div class="between" style="margin-top:8px">
-        <span class="small"><b>Overall Progress:</b> ${answered} of ${total} questions saved (${pct}%)${instant && answered > 0 ? ` · Score so far: <b>${correct}/${answered}</b>` : ''}</span>
+        <span class="small"><b>Overall Progress:</b> ${answered} of ${total} questions saved (${pct}%)${instant && answered > 0 ? ` · Auto-checked right: <b>${correct}/${answered}</b>` : ''}</span>
       </div>
       <div class="progress ${allDone ? 'ok' : ''}"><div style="width:${pct}%"></div></div>
     </div>
+
+    ${conceptsLocked ? `
+      <div class="card" style="border-color:var(--brand-border);background:var(--brand-soft)">
+        <div class="between">
+          <div>
+            <h2 style="margin:0;color:var(--brand-dark)">📖 Step 1: Learn the Concepts First</h2>
+            <p class="small" style="margin:4px 0 0;color:var(--brand-dark)">Read all concept explanations first to unlock the test sections.</p>
+          </div>
+          <button class="btn lg" id="startAllConceptsBtn">Start Concept ${unpassedLessonIdx + 1} →</button>
+        </div>
+      </div>` : ''}
 
     ${allDone ? `
       <div class="card" style="border-color:var(--ok-border);background:var(--ok-bg)">
@@ -923,15 +991,18 @@ function renderHub() {
         let statusBadge = '<span class="chip neutral">Not started</span>';
         if (secDone) statusBadge = `<span class="chip ok">Completed${instant ? ` · ${qCorrect}/${qTotal}` : ''}</span>`;
         else if (qAnswered > 0) statusBadge = `<span class="chip warn">In progress · ${qAnswered}/${qTotal}</span>`;
-        else if (sec.lessonPassed) statusBadge = '<span class="chip">Lesson done</span>';
+        else if (sec.lessonPassed) statusBadge = '<span class="chip">Concept done</span>';
 
+        const lockedByAllFirst = conceptsLocked && needLesson;
         const btnLabel = secDone
           ? 'Review section'
           : needLesson
-            ? 'Read lesson & start →'
-            : qAnswered > 0
-              ? 'Continue section →'
-              : 'Start section →';
+            ? 'Read concept & start →'
+            : conceptsLocked
+              ? '🔒 Finish concepts first'
+              : qAnswered > 0
+                ? 'Continue section →'
+                : 'Start section →';
 
         return `
           <div class="section-card ${secDone ? 'done' : qAnswered > 0 ? 'active' : ''}">
@@ -949,8 +1020,8 @@ function renderHub() {
             <div class="between">
               <span class="muted small">${qAnswered}/${qTotal} checked</span>
               <div class="row">
-                ${hasLesson && sec.lessonPassed && !secDone ? `<button class="btn sm ghost" data-lesson-sec="${ti}">Lesson</button>` : ''}
-                <button class="btn sm ${secDone ? 'secondary' : ''}" data-open-sec="${ti}">${btnLabel}</button>
+                ${hasLesson && sec.lessonPassed && !secDone ? `<button class="btn sm ghost" data-lesson-sec="${ti}">Concept</button>` : ''}
+                <button class="btn sm ${secDone ? 'secondary' : ''}" data-open-sec="${ti}" ${conceptsLocked && !needLesson && !secDone ? 'disabled' : ''}>${btnLabel}</button>
               </div>
             </div>
           </div>`;
@@ -962,6 +1033,9 @@ function renderHub() {
         <p class="muted small" style="margin-top:0">Your progress so far (${answered}/${total}) is already saved for your teacher. Finish all sections above before submitting, or submit early if instructed.</p>
         <button class="btn ghost sm" id="finishEarlyBtn">Submit incomplete test early</button>
       </div>` : ''}`;
+
+  const startAllBtn = document.getElementById('startAllConceptsBtn');
+  if (startAllBtn) startAllBtn.onclick = () => showSectionLesson(unpassedLessonIdx);
 
   app.querySelectorAll('[data-open-sec]').forEach((b) => {
     b.onclick = () => openSection(Number(b.dataset.openSec));
@@ -1085,6 +1159,21 @@ function showSectionLesson(ti) {
   }, { threshold: 0.5 });
   io.observe(document.getElementById('lessonEnd'));
 
+  const afterLessonDestination = () => {
+    if (exam.settings.conceptFlow === 'all-first') {
+      const nextLessonIdx = exam.topics.findIndex((topic, idx) =>
+        idx > ti && (Boolean(topic.lesson) || (topic.quickCheck || []).length > 0) && !S.sections[idx]?.lessonPassed
+      );
+      if (nextLessonIdx !== -1) return showSectionLesson(nextLessonIdx);
+      const anyUnpassed = exam.topics.findIndex((topic, idx) =>
+        (Boolean(topic.lesson) || (topic.quickCheck || []).length > 0) && !S.sections[idx]?.lessonPassed
+      );
+      if (anyUnpassed !== -1) return showSectionLesson(anyUnpassed);
+      return renderHub();
+    }
+    return showSectionBatch(ti, 0);
+  };
+
   if (!hasQuick) {
     document.getElementById('continueToQsBtn').onclick = () => {
       sec.lessonPassed = true;
@@ -1097,7 +1186,7 @@ function showSectionLesson(ti) {
       }).then((res) => {
         if (res.lastCheckedAt && S) { S.lastCheckedAt = res.lastCheckedAt; saveLocalState(S); }
       }).catch(() => {});
-      showSectionBatch(ti, 0);
+      afterLessonDestination();
     };
     return;
   }
@@ -1176,8 +1265,8 @@ function showSectionLesson(ti) {
       finishTiming();
       if (res.lastCheckedAt) S.lastCheckedAt = res.lastCheckedAt;
       saveLocalState(S);
-      fb.innerHTML = `<div class="feedback ok">✅ Great job! Opening Section ${ti + 1} questions…</div>`;
-      setTimeout(() => showSectionBatch(ti, 0), 400);
+      fb.innerHTML = `<div class="feedback ok">✅ Great job! Concept completed.</div>`;
+      setTimeout(afterLessonDestination, 400);
     } else {
       btn.disabled = false;
       btn.textContent = 'Check quick answers →';
@@ -1220,17 +1309,61 @@ function showSectionBatch(ti, batchIdx) {
 
   const isDraftReady = (qi) => {
     const q = t.questions[qi];
-    if ((q.type || 'mcq') === 'short') {
+    const qType = q.type || 'mcq';
+    if (qType === 'short' || qType === 'writing') {
       const txt = typeof sec.drafts?.[qi] === 'string' ? sec.drafts[qi] : sec.drafts?.[qi]?.text;
       return Boolean(String(txt || '').trim());
     }
+    if (qType === 'blanks') {
+      const count = q.blankCount || 1;
+      const arr = sec.drafts?.[qi]?.blanks || [];
+      return arr.length >= count && Array.from({ length: count }, (_, i) => String(arr[i] || '').trim()).every(Boolean);
+    }
     return sec.drafts?.[qi] != null;
+  };
+
+  const countWords = (s) => (String(s || '').trim().match(/\S+/g) || []).length;
+
+  const renderBlanksSentence = (q, qi, saved, draftBlanks, showFeedback) => {
+    const count = q.blankCount || 1;
+    const parts = String(q.prompt || '').split(/___+/g);
+    const makeInput = (bi) => {
+      const val = saved ? (saved.blanks?.[bi] ?? '') : (draftBlanks?.[bi] ?? '');
+      const ok = saved?.blankResults?.[bi];
+      const cls = showFeedback ? (ok ? 'correct' : 'wrong') : '';
+      return `<input type="text" class="blank-inline ${cls}" data-blank-qi="${qi}" data-bi="${bi}" value="${esc(val)}" placeholder="blank ${bi + 1}" ${saved ? 'disabled' : ''}>`;
+    };
+    if (parts.length > 1) {
+      let html = '<div class="blank-sentence">';
+      for (let i = 0; i < parts.length; i++) {
+        html += esc(parts[i]);
+        if (i < parts.length - 1) html += makeInput(i);
+      }
+      html += '</div>';
+      return html;
+    }
+    let html = `<div class="q-prompt">${esc(q.prompt)}</div><div class="row" style="margin-bottom:8px">`;
+    for (let bi = 0; bi < count; bi++) html += makeInput(bi);
+    html += '</div>';
+    return html;
   };
 
   app.innerHTML = `
     <div class="between" style="margin-bottom:8px">
       <button class="btn sm ghost" id="backHubBtn">‹ All Sections</button>
-      <span class="chip">Section ${ti + 1} of ${exam.topics.length}: ${esc(t.title)}</span>
+      <div class="row">
+        ${exam.settings.allowConceptPeek && t.lesson ? `<button class="btn sm secondary" id="peekConceptBtn">📖 Review Concept</button>` : ''}
+        <span class="chip">Section ${ti + 1} of ${exam.topics.length}: ${esc(t.title)}</span>
+      </div>
+    </div>
+    <div id="conceptPeekDrawer" style="display:none">
+      <div class="card lesson" ${t.lang === 'ur' ? 'dir="rtl" lang="ur"' : ''}>
+        <div class="between" dir="ltr" style="margin-bottom:8px">
+          <b>📖 Concept: ${esc(t.title)}</b>
+          <button class="btn sm ghost" id="closePeekBtn">Hide</button>
+        </div>
+        ${t.lesson}
+      </div>
     </div>
 
     <div class="status-bar">
@@ -1252,14 +1385,29 @@ function showSectionBatch(ti, batchIdx) {
         const q = t.questions[qi];
         const qType = q.type || 'mcq';
         const saved = sec.checked[qi];
-        const showFeedback = Boolean(saved && (instant || S.status === 'completed'));
+        const showFeedback = Boolean(saved && qType !== 'writing' && (instant || S.status === 'completed'));
         const blockClass = showFeedback ? (saved.correct ? 'checked-ok' : 'checked-bad') : '';
+        const marksLbl = (q.maxMarks || 1) > 1 ? ` · ${q.maxMarks} marks` : '';
 
-        let bodyHtml = '';
-        if (qType === 'short') {
+        let promptAndBody = '';
+        if (qType === 'blanks') {
+          const draftBlanks = saved ? (saved.blanks || []) : (sec.drafts?.[qi]?.blanks || []);
+          promptAndBody = renderBlanksSentence(q, qi, saved, draftBlanks, showFeedback);
+        } else if (qType === 'writing') {
+          const draftText = saved ? (saved.text ?? '') : (typeof sec.drafts?.[qi] === 'string' ? sec.drafts[qi] : (sec.drafts?.[qi]?.text ?? ''));
+          const wc = countWords(draftText);
+          promptAndBody = `
+            <div class="q-prompt">${esc(q.prompt)}</div>
+            <textarea class="writing-input" data-writing-qi="${qi}" placeholder="Write your full answer here…" ${saved ? 'disabled' : ''}>${esc(draftText)}</textarea>
+            <div class="word-count" dir="ltr">
+              <span id="wc_${qi}">${wc} word${wc === 1 ? '' : 's'}</span>
+              <span>${q.minWords ? `Suggested length: ${q.minWords}+ words` : 'Marked by teacher after submission'}</span>
+            </div>`;
+        } else if (qType === 'short') {
           const draftText = saved ? (saved.text ?? '') : (typeof sec.drafts?.[qi] === 'string' ? sec.drafts[qi] : (sec.drafts?.[qi]?.text ?? ''));
           const inputCls = showFeedback ? (saved.correct ? 'correct' : 'wrong') : '';
-          bodyHtml = `
+          promptAndBody = `
+            <div class="q-prompt">${esc(q.prompt)}</div>
             <input type="text" class="short-answer-input ${inputCls}" data-short-qi="${qi}" value="${esc(draftText)}" placeholder="Type your answer here…" ${saved ? 'disabled' : ''}>
           `;
         } else {
@@ -1268,7 +1416,8 @@ function showSectionBatch(ti, batchIdx) {
             ? sec.optionOrders[qi] : opts.map((_, oi) => oi);
           const draftChoice = saved ? saved.choice : (sec.drafts?.[qi] ?? null);
           const singleCol = opts.some((o) => String(o).length > 48);
-          bodyHtml = `
+          promptAndBody = `
+            <div class="q-prompt">${esc(q.prompt)}</div>
             <div class="opt-grid ${singleCol ? 'single-col' : ''}">
               ${optOrder.map((origOi, displayIdx) => {
                 const opt = opts[origOi];
@@ -1288,25 +1437,45 @@ function showSectionBatch(ti, batchIdx) {
             </div>`;
         }
 
-        const correctDisplay = qType === 'short'
-          ? (saved?.acceptedAnswers?.join(' / ') || '—')
-          : (q.options?.[saved?.correctIndex] ?? '—');
+        let feedbackHtml = '';
+        if (saved && qType === 'writing') {
+          if (saved.awardedMarks != null) {
+            feedbackHtml = `<div class="feedback ok">📝 Marked by teacher: <b>${saved.awardedMarks}/${saved.maxMarks}</b>${saved.teacherComment ? `<div style="font-weight:500;margin-top:4px">${esc(saved.teacherComment)}</div>` : ''}</div>`;
+          } else {
+            feedbackHtml = `<div class="feedback info">⏳ Saved at ${esc(fmtTime(saved.checkedAt))}. Your teacher will read and mark this (${saved.maxMarks || q.maxMarks || 1} marks).</div>`;
+          }
+        } else if (showFeedback) {
+          const corrText = qType === 'short'
+            ? (saved?.acceptedAnswers?.join(' / ') || '—')
+            : qType === 'blanks'
+              ? (saved?.acceptedBlanks?.map((arr, idx) => `Blank ${idx + 1}: ${(arr || []).join(' / ')}`).join(' · ') || '—')
+              : (q.options?.[saved?.correctIndex] ?? '—');
+          feedbackHtml = `
+            <div class="feedback ${saved.correct ? 'ok' : 'bad'}">
+              ${saved.correct ? '✅ Correct!' : `❌ Correct answer: ${esc(corrText)}.`}
+              ${saved.explanation ? `<div style="font-weight:500;margin-top:4px">${esc(saved.explanation)}</div>` : ''}
+            </div>`;
+        } else if (saved) {
+          feedbackHtml = `<div class="feedback info">✓ Saved at ${esc(fmtTime(saved.checkedAt))}. Full answer review will unlock when you finish the test.</div>`;
+        }
+
+        const typeTag = qType === 'short' ? ' · Short Answer'
+          : qType === 'blanks' ? ' · Fill in the Blanks'
+            : qType === 'writing' ? ' · Written Q/A' : '';
 
         return `
           <div class="q-block ${blockClass}" data-qi="${qi}" ${t.lang === 'ur' ? 'dir="rtl" lang="ur"' : ''}>
             <div class="q-header" dir="ltr">
-              <span class="q-badge">Question ${start + posInBatch + 1} of ${totalQs}${qType === 'short' ? ' · Short Answer' : ''}</span>
-              ${saved ? `<span class="chip ${showFeedback ? (saved.correct ? 'ok' : 'bad') : 'ok'}">${showFeedback ? (saved.correct ? '✓ Correct' : '✗ Incorrect') : '✓ Saved'}</span>` : ''}
+              <span class="q-badge">Question ${start + posInBatch + 1} of ${totalQs}${typeTag}${marksLbl}</span>
+              ${saved ? `<span class="chip ${qType === 'writing' ? (saved.awardedMarks != null ? 'ok' : 'warn') : (showFeedback ? (saved.correct ? 'ok' : 'bad') : 'ok')}">${
+                qType === 'writing'
+                  ? (saved.awardedMarks != null ? `📝 ${saved.awardedMarks}/${saved.maxMarks}` : '⏳ Pending review')
+                  : (showFeedback ? (saved.correct ? '✓ Correct' : '✗ Incorrect') : '✓ Saved')
+              }</span>` : ''}
             </div>
             ${renderMedia(q)}
-            <div class="q-prompt">${esc(q.prompt)}</div>
-            ${bodyHtml}
-            ${showFeedback ? `
-              <div class="feedback ${saved.correct ? 'ok' : 'bad'}">
-                ${saved.correct ? '✅ Correct!' : `❌ Correct answer: ${esc(correctDisplay)}.`}
-                ${saved.explanation ? `<div style="font-weight:500;margin-top:4px">${esc(saved.explanation)}</div>` : ''}
-              </div>` : saved ? `
-              <div class="feedback info">✓ Saved at ${esc(fmtTime(saved.checkedAt))}. Full answer review will unlock when you finish the test.</div>` : ''}
+            ${promptAndBody}
+            ${feedbackHtml}
           </div>`;
       }).join('')}
     </div>
@@ -1316,7 +1485,7 @@ function showSectionBatch(ti, batchIdx) {
     <div class="batch-bar">
       <div class="row">
         ${bIdx > 0 ? `<button class="btn secondary sm" id="prevBatchBtn">← Previous</button>` : ''}
-        <span class="muted small">${allChecked ? 'This pair is checked & saved.' : `Answer ${indices.length > 1 ? 'both questions' : 'this question'} and click Check questions to save.`}</span>
+        <span class="muted small">${allChecked ? 'This pair is checked & saved.' : `Answer ${indices.length > 1 ? 'all questions above' : 'this question'} and click Check questions to save.`}</span>
       </div>
       <div class="row">
         ${!allChecked ? `
@@ -1331,6 +1500,12 @@ function showSectionBatch(ti, batchIdx) {
   window.scrollTo(0, 0);
 
   document.getElementById('backHubBtn').onclick = () => renderHub();
+  const peekBtn = document.getElementById('peekConceptBtn');
+  const peekDrawer = document.getElementById('conceptPeekDrawer');
+  if (peekBtn && peekDrawer) {
+    peekBtn.onclick = () => { peekDrawer.style.display = peekDrawer.style.display === 'none' ? 'block' : 'none'; };
+    document.getElementById('closePeekBtn').onclick = () => { peekDrawer.style.display = 'none'; };
+  }
   const prevBtn = document.getElementById('prevBatchBtn');
   if (prevBtn) prevBtn.onclick = () => showSectionBatch(ti, bIdx - 1);
 
@@ -1362,6 +1537,33 @@ function showSectionBatch(ti, batchIdx) {
       };
     });
 
+    app.querySelectorAll('.writing-input[data-writing-qi]').forEach((ta) => {
+      ta.oninput = () => {
+        const qi = Number(ta.dataset.writingQi);
+        if (sec.checked[qi]) return;
+        sec.drafts[qi] = { text: ta.value };
+        const wcEl = document.getElementById('wc_' + qi);
+        if (wcEl) {
+          const wc = countWords(ta.value);
+          wcEl.textContent = `${wc} word${wc === 1 ? '' : 's'}`;
+        }
+        saveLocalState(S);
+        syncCheckBtn();
+      };
+    });
+
+    app.querySelectorAll('.blank-inline[data-blank-qi]').forEach((inp) => {
+      inp.oninput = () => {
+        const qi = Number(inp.dataset.blankQi);
+        const bi = Number(inp.dataset.bi);
+        if (sec.checked[qi]) return;
+        if (!sec.drafts[qi] || !Array.isArray(sec.drafts[qi].blanks)) sec.drafts[qi] = { blanks: [] };
+        sec.drafts[qi].blanks[bi] = inp.value;
+        saveLocalState(S);
+        syncCheckBtn();
+      };
+    });
+
     document.getElementById('checkBatchBtn').onclick = async () => {
       const checkBtn = document.getElementById('checkBatchBtn');
       const errBox = document.getElementById('batchError');
@@ -1369,9 +1571,13 @@ function showSectionBatch(ti, batchIdx) {
       const perQSeconds = Math.max(1, Math.round((Date.now() - batchShownAt) / 1000 / indices.length));
       const payloadAnswers = indices.map((qi) => {
         const q = t.questions[qi];
-        if ((q.type || 'mcq') === 'short') {
+        const qType = q.type || 'mcq';
+        if (qType === 'short' || qType === 'writing') {
           const txt = typeof sec.drafts?.[qi] === 'string' ? sec.drafts[qi] : sec.drafts?.[qi]?.text;
           return { questionIndex: qi, text: String(txt || '').trim(), choice: null, seconds: perQSeconds };
+        }
+        if (qType === 'blanks') {
+          return { questionIndex: qi, blanks: (sec.drafts?.[qi]?.blanks || []).map((v) => String(v || '').trim()), seconds: perQSeconds };
         }
         return { questionIndex: qi, choice: sec.drafts[qi], seconds: perQSeconds };
       });
@@ -1399,7 +1605,13 @@ function showSectionBatch(ti, batchIdx) {
             type: r.type || 'mcq',
             choice: r.choice,
             text: r.text ?? null,
+            blanks: r.blanks || null,
+            blankResults: r.blankResults || null,
+            acceptedBlanks: r.acceptedBlanks || null,
             correct: r.correct,
+            needsReview: Boolean(r.needsReview),
+            maxMarks: r.maxMarks || 1,
+            awardedMarks: r.awardedMarks ?? null,
             correctIndex: r.correctIndex,
             acceptedAnswers: r.acceptedAnswers || null,
             explanation: r.explanation || '',
@@ -1497,101 +1709,239 @@ async function finishExam(autoSubmitted = false, autoSubmitReason = '') {
     S.status = 'completed';
     saveLocalState(S);
     sessionStorage.removeItem('qp_alive_' + S.attemptId);
-
-    const wrong = (attempt.answers || []).filter((a) => !a.correct);
-    const unanswered = Math.max(0, (attempt.totalQuestions || 0) - (attempt.answered || 0));
-    const isPerfect = unanswered === 0 && wrong.length === 0 && attempt.totalQuestions > 0;
-    const rewards = attempt.rewards || { xp: 0, badges: [] };
-    const weakSections = (attempt.perTopic || []).filter((p) => {
-      const ans = p.answered ?? p.total;
-      return ans > 0 && (p.correct / p.total) < 0.6;
-    });
-    const statusChip = attempt.autoSubmitted
-      ? `<span class="chip bad">${attempt.autoSubmitReason === 'time_up' ? '⏱ Time expired' : 'Auto-submitted'}</span>`
-      : unanswered > 0
-        ? `<span class="chip warn">Submitted (${attempt.answered}/${attempt.totalQuestions} answered)</span>`
-        : '<span class="chip ok">Completed</span>';
-
-    app.innerHTML = `
-      <div class="card" style="text-align:center">
-        <div class="chips" style="justify-content:center">
-          <span class="chip">${esc(attempt.student)}</span>
-          <span class="chip neutral">Attempt #${attempt.attemptNumber}</span>
-          ${statusChip}
-          <span class="xp-pill">⭐ +${rewards.xp || 0} XP</span>
-        </div>
-        <div class="score-big" style="margin:10px 0 4px">${attempt.score} / ${attempt.totalQuestions}</div>
-        <p style="font-size:18px;margin:4px 0"><b>${attempt.percent}%</b> — ${
-          attempt.percent >= 80 ? 'Excellent work! 🌟'
-            : attempt.percent >= 60 ? 'Good job! 👍'
-              : attempt.percent >= 40 ? 'Keep practising! 💪'
-                : 'Review the lessons and try again. 📖'
-        }</p>
-        ${(rewards.badges || []).length ? `
-          <div class="badge-row">
-            ${rewards.badges.map((b) => `<span class="badge-pill">${esc(b.icon)} ${esc(b.label)}</span>`).join('')}
-          </div>` : ''}
-        <p class="muted small">
-          Started: ${esc(fmtDateTime(attempt.startedAt))} · Submitted: ${esc(fmtDateTime(attempt.finishedAt))}<br>
-          Time spent: ${fmtDuration(attempt.durationSeconds)} · Tab switches: ${(attempt.tabSwitches || []).length} · Site closes: ${(attempt.siteCloses || []).length}
-        </p>
-      </div>
-
-      ${weakSections.length ? `
-        <div class="warnbox">
-          📌 <b>Focus areas for revision:</b> ${weakSections.map((w) => `${esc(w.title)} (${w.correct}/${w.total})`).join(', ')}
-        </div>` : ''}
-
-      <div class="card">
-        <h2 style="margin-top:0">Section breakdown</h2>
-        <table class="data">
-          <tr><th>Section</th><th>Answered</th><th>Score</th></tr>
-          ${(attempt.perTopic || []).map((p) => `
-            <tr>
-              <td><b>${esc(p.title)}</b></td>
-              <td>${p.answered ?? p.total}/${p.total}</td>
-              <td><b>${p.correct}/${p.total}</b></td>
-            </tr>`).join('')}
-        </table>
-      </div>
-
-      ${wrong.length ? `
-        <div class="card">
-          <div class="between" style="margin-bottom:10px">
-            <h2 style="margin:0">Review mistakes (${wrong.length})</h2>
-            <button class="btn sm" id="retryMistakesBtn">🔁 Practice Wrong Answers (${wrong.length})</button>
-          </div>
-          ${wrong.map((a) => {
-            const gave = a.type === 'short' ? (a.text || '—') : (a.options?.[a.choice] ?? '—');
-            const corr = a.type === 'short' ? (a.acceptedAnswers?.join(' / ') || '—') : (a.options?.[a.correctIndex] ?? '—');
-            return `
-              <div style="padding:12px 0;border-bottom:1px solid var(--line)">
-                <p style="margin:0 0 4px"><b>${esc(a.prompt)}</b> <span class="muted small">(${esc(a.topicTitle)})</span></p>
-                <div class="small" style="color:var(--bad)">Your answer: ${esc(gave)}</div>
-                <div class="small" style="color:var(--ok)">Correct answer: ${esc(corr)}</div>
-                ${a.explanation ? `<div class="muted small" style="margin-top:3px">${esc(a.explanation)}</div>` : ''}
-              </div>`;
-          }).join('')}
-        </div>` : isPerfect
-          ? '<div class="card feedback ok">🎉 Perfect score — no mistakes!</div>'
-          : attempt.answered === 0
-            ? '<div class="card warnbox">No questions were answered in this attempt.</div>'
-            : `<div class="card feedback info">✓ No mistakes in the ${attempt.answered} answered question(s) (${unanswered} question(s) left unanswered).</div>`}
-
-      <div class="row">
-        <a class="btn" href="#/exam/${esc(examRef.id)}">Take test again</a>
-        ${examRef.settings?.showLeaderboard !== false ? `<a class="btn secondary" href="#/leaderboard/${esc(examRef.id)}">🏆 View Leaderboard</a>` : ''}
-        <a class="btn ghost" href="#/">All tests</a>
-      </div>`;
-
-    const retryBtn = document.getElementById('retryMistakesBtn');
-    if (retryBtn) retryBtn.onclick = () => startMistakePractice(examRef, wrong);
+    saveCompletedResult(attempt);
+    renderAttemptReport(attempt, examRef, false);
   } catch (e) {
     app.innerHTML = `
       <div class="card">
         <h2>Could not submit</h2>
         <p class="muted">${esc(e.message)}</p>
         <button class="btn" onclick="location.reload()">Try again</button>
+      </div>`;
+  }
+}
+
+function formatStudentAnswerHtml(a) {
+  const qType = a.type || 'mcq';
+  if (qType === 'writing') {
+    const txt = (a.text || '').trim();
+    return `<div style="margin-top:6px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fafbff;white-space:pre-wrap">${txt ? esc(txt) : '<span class="muted">No response written</span>'}</div>`;
+  }
+  if (qType === 'blanks') {
+    const blanks = Array.isArray(a.blanks) ? a.blanks : [];
+    const results = Array.isArray(a.blankResults) ? a.blankResults : [];
+    const acc = Array.isArray(a.acceptedBlanks) ? a.acceptedBlanks : [];
+    return `<div class="chips" style="margin:6px 0 0">${blanks.map((val, bi) => {
+      const ok = results[bi];
+      const corrText = acc[bi]?.length ? ` (expected: ${acc[bi].join(' / ')})` : '';
+      return `<span class="chip ${ok ? 'ok' : 'bad'}">Blank ${bi + 1}: ${esc(val || '—')}${ok ? ' ✓' : corrText}</span>`;
+    }).join('')}</div>`;
+  }
+  if (qType === 'short') {
+    const gave = a.text || '—';
+    const corr = (a.acceptedAnswers || []).join(' / ') || '—';
+    return `
+      <div class="small" style="margin-top:4px;color:${a.correct ? 'var(--ok)' : 'var(--bad)'}">Your answer: <b>${esc(gave)}</b></div>
+      ${!a.correct ? `<div class="small" style="color:var(--ok)">Correct answer: <b>${esc(corr)}</b></div>` : ''}`;
+  }
+  const gave = a.options?.[a.choice] ?? '—';
+  const corr = a.options?.[a.correctIndex] ?? '—';
+  return `
+    <div class="small" style="margin-top:4px;color:${a.correct ? 'var(--ok)' : 'var(--bad)'}">Your answer: <b>${esc(gave)}</b></div>
+    ${!a.correct ? `<div class="small" style="color:var(--ok)">Correct answer: <b>${esc(corr)}</b></div>` : ''}`;
+}
+
+function renderAttemptReport(attempt, examRef, isResultRoute = false) {
+  const answers = attempt.answers || [];
+  const totalMarks = attempt.totalMarks || attempt.totalQuestions || 0;
+  const pendingCount = attempt.pendingReviewCount || 0;
+  const wrong = answers.filter((a) => !a.needsReview && !a.correct);
+  const practiceWrong = wrong.filter((a) => (a.type || 'mcq') !== 'writing');
+  const correctList = answers.filter((a) => !a.needsReview && a.correct);
+  const writtenOrMarked = answers.filter((a) => (a.type || 'mcq') === 'writing' || a.awardedMarks != null || a.teacherComment);
+  const unanswered = Math.max(0, (attempt.totalQuestions || 0) - (attempt.answered || 0));
+  const isPerfect = unanswered === 0 && wrong.length === 0 && pendingCount === 0 && attempt.totalQuestions > 0;
+  const rewards = attempt.rewards || { xp: 0, badges: [] };
+  const weakSections = (attempt.perTopic || []).filter((p) => {
+    const ans = p.answered ?? p.total;
+    const tot = p.marksTotal ?? p.total;
+    const earned = p.marksEarned ?? p.correct;
+    return ans > 0 && tot > 0 && (earned / tot) < 0.6;
+  });
+  const statusChip = attempt.autoSubmitted
+    ? `<span class="chip bad">${attempt.autoSubmitReason === 'time_up' ? '⏱ Time expired' : 'Auto-submitted'}</span>`
+    : unanswered > 0
+      ? `<span class="chip warn">Submitted (${attempt.answered}/${attempt.totalQuestions} answered)</span>`
+      : '<span class="chip ok">Completed</span>';
+
+  const resultHash = `#/result/${encodeURIComponent(attempt.examId)}/${encodeURIComponent(attempt.studentSlug || slugify(attempt.student))}/${encodeURIComponent(attempt.id)}`;
+  let reviewFilter = 'all';
+
+  const renderReviewList = () => {
+    const box = document.getElementById('studentReviewList');
+    if (!box) return;
+    const filtered = answers.filter((a) => {
+      if (reviewFilter === 'wrong') return !a.needsReview && !a.correct;
+      if (reviewFilter === 'correct') return !a.needsReview && a.correct;
+      if (reviewFilter === 'written') return (a.type || 'mcq') === 'writing' || a.awardedMarks != null || a.teacherComment;
+      return true;
+    });
+    if (!filtered.length) {
+      box.innerHTML = '<p class="muted small" style="margin:8px 0 0">No questions in this filter.</p>';
+      return;
+    }
+    box.innerHTML = filtered.map((a) => {
+      const qType = a.type || 'mcq';
+      const maxM = a.maxMarks || 1;
+      const cls = a.needsReview ? 'pending' : (a.correct ? 'ok' : 'bad');
+      const statusBadge = a.needsReview
+        ? `<span class="chip warn">⏳ Pending teacher marking (/${maxM} marks)</span>`
+        : a.awardedMarks != null
+          ? `<span class="chip ${a.correct ? 'ok' : 'warn'}">Teacher Mark: ${a.awardedMarks}/${maxM}</span>`
+          : a.correct
+            ? `<span class="chip ok">✓ Correct (${maxM}/${maxM})</span>`
+            : `<span class="chip bad">✗ Wrong (0/${maxM})</span>`;
+      const typeLabel = qType === 'writing' ? 'Written Q/A' : qType === 'blanks' ? 'Blanks' : qType === 'short' ? 'Short' : 'MCQ';
+      return `
+        <div class="review-card ${cls}">
+          <div class="between" style="gap:8px;flex-wrap:wrap">
+            <div class="chips" style="margin:0">
+              <span class="chip neutral">${esc(a.topicTitle || '')}</span>
+              <span class="chip neutral">${typeLabel}</span>
+            </div>
+            ${statusBadge}
+          </div>
+          <p style="margin:8px 0 4px;font-weight:700">${esc(a.prompt || `Question ${(a.questionIndex ?? 0) + 1}`)}</p>
+          ${formatStudentAnswerHtml(a)}
+          ${a.teacherComment ? `<div class="teacher-note"><b>Teacher feedback:</b> ${esc(a.teacherComment)}</div>` : ''}
+          ${a.explanation ? `<div class="muted small" style="margin-top:6px">💡 ${esc(a.explanation)}</div>` : ''}
+        </div>`;
+    }).join('');
+  };
+
+  app.innerHTML = `
+    <div class="card" style="text-align:center">
+      <div class="chips" style="justify-content:center">
+        <span class="chip">${esc(attempt.student)}</span>
+        <span class="chip neutral">Attempt #${attempt.attemptNumber || 1}</span>
+        ${statusChip}
+        ${pendingCount > 0 ? `<span class="chip warn">⏳ ${pendingCount} awaiting marks</span>` : attempt.gradedStatus === 'graded' && writtenOrMarked.length ? '<span class="chip ok">✓ Teacher Marked</span>' : ''}
+        <span class="xp-pill">⭐ +${rewards.xp || 0} XP</span>
+      </div>
+      <div class="score-big" style="margin:10px 0 4px">${attempt.score} / ${totalMarks}</div>
+      <p style="font-size:18px;margin:4px 0"><b>${attempt.percent}%</b> — ${
+        pendingCount > 0
+          ? `Auto-marked score so far (${attempt.pendingMarks || 0} written marks pending teacher review)`
+          : attempt.percent >= 80 ? 'Excellent work! 🌟'
+            : attempt.percent >= 60 ? 'Good job! 👍'
+              : attempt.percent >= 40 ? 'Keep practising! 💪'
+                : 'Review the lessons and try again. 📖'
+      }</p>
+      ${(rewards.badges || []).length ? `
+        <div class="badge-row">
+          ${rewards.badges.map((b) => `<span class="badge-pill">${esc(b.icon)} ${esc(b.label)}</span>`).join('')}
+        </div>` : ''}
+      <p class="muted small">
+        Started: ${esc(fmtDateTime(attempt.startedAt))} · Submitted: ${esc(fmtDateTime(attempt.finishedAt))}<br>
+        Time spent: ${fmtDuration(attempt.durationSeconds)} · Tab switches: ${(attempt.tabSwitches || []).length} · Site closes: ${(attempt.siteCloses || []).length}
+      </p>
+      <div class="row" style="justify-content:center;margin-top:10px">
+        <button class="btn sm ghost" id="copyMyResultBtn">🔗 Copy Result Link</button>
+        ${isResultRoute ? `<button class="btn sm secondary" id="refreshResultBtn">↻ Check for Teacher Marks</button>` : ''}
+      </div>
+    </div>
+
+    ${pendingCount > 0 ? `
+      <div class="warnbox">
+        📝 <b>${pendingCount} short Q/A or creative writing question(s)</b> have been saved for your teacher to review and mark (${attempt.pendingMarks || 0} marks). Reopen your result link later to see your teacher's marks and feedback!
+      </div>` : ''}
+
+    ${weakSections.length ? `
+      <div class="warnbox">
+        📌 <b>Focus areas for revision:</b> ${weakSections.map((w) => `${esc(w.title)} (${w.marksEarned ?? w.correct}/${w.marksTotal ?? w.total})`).join(', ')}
+      </div>` : ''}
+
+    <div class="card">
+      <h2 style="margin-top:0">Section breakdown</h2>
+      <table class="data">
+        <tr><th>Section</th><th>Answered</th><th>Marks</th></tr>
+        ${(attempt.perTopic || []).map((p) => `
+          <tr>
+            <td><b>${esc(p.title)}</b></td>
+            <td>${p.answered ?? p.total}/${p.total}</td>
+            <td><b>${p.marksEarned ?? p.correct}/${p.marksTotal ?? p.total}</b>${p.pendingCount ? ` <span class="chip warn" style="margin-left:6px">⏳ ${p.pendingCount} pending</span>` : ''}</td>
+          </tr>`).join('')}
+      </table>
+    </div>
+
+    ${answers.length ? `
+      <div class="card">
+        <div class="between" style="margin-bottom:10px;flex-wrap:wrap;gap:8px">
+          <h2 style="margin:0">Question-by-Question Review (${answers.length})</h2>
+          ${practiceWrong.length ? `<button class="btn sm" id="retryMistakesBtn">🔁 Practice Wrong Answers (${practiceWrong.length})</button>` : ''}
+        </div>
+        <div class="tabs" id="reviewFilterTabs" style="margin-bottom:12px">
+          <button class="tab-btn active" data-rf="all">All (${answers.length})</button>
+          <button class="tab-btn" data-rf="wrong">Wrong (${wrong.length})</button>
+          <button class="tab-btn" data-rf="correct">Correct (${correctList.length})</button>
+          ${writtenOrMarked.length ? `<button class="tab-btn" data-rf="written">Written / Marked (${writtenOrMarked.length})</button>` : ''}
+        </div>
+        <div id="studentReviewList"></div>
+      </div>` : isPerfect
+        ? '<div class="card feedback ok">🎉 Perfect score — no mistakes!</div>'
+        : attempt.answered === 0
+          ? '<div class="card warnbox">No questions were answered in this attempt.</div>'
+          : `<div class="card feedback info">✓ No mistakes in the ${attempt.answered} answered question(s) (${unanswered} question(s) left unanswered).</div>`}
+
+    <div class="row">
+      <a class="btn" href="#/exam/${esc(attempt.examId)}">Take test again</a>
+      ${examRef?.settings?.showLeaderboard !== false ? `<a class="btn secondary" href="#/leaderboard/${esc(attempt.examId)}">🏆 View Leaderboard</a>` : ''}
+      <a class="btn ghost" href="#/">All tests</a>
+    </div>`;
+
+  renderReviewList();
+  document.querySelectorAll('#reviewFilterTabs .tab-btn').forEach((btn) => {
+    btn.onclick = () => {
+      reviewFilter = btn.dataset.rf;
+      document.querySelectorAll('#reviewFilterTabs .tab-btn').forEach((b) => b.classList.toggle('active', b === btn));
+      renderReviewList();
+    };
+  });
+  const copyBtn = document.getElementById('copyMyResultBtn');
+  if (copyBtn) {
+    copyBtn.onclick = async () => {
+      const url = `${location.origin}/${resultHash}`;
+      try { await navigator.clipboard.writeText(url); copyBtn.textContent = '✓ Result Link Copied'; }
+      catch { prompt('Copy your result link:', url); }
+      setTimeout(() => { copyBtn.textContent = '🔗 Copy Result Link'; }, 1800);
+    };
+  }
+  const refBtn = document.getElementById('refreshResultBtn');
+  if (refBtn) refBtn.onclick = () => viewResult(attempt.examId, attempt.studentSlug || slugify(attempt.student), attempt.id);
+
+  const retryBtn = document.getElementById('retryMistakesBtn');
+  if (retryBtn && examRef) retryBtn.onclick = () => startMistakePractice(examRef, practiceWrong);
+}
+
+async function viewResult(examId, studentSlug, attemptId) {
+  stopLessonTimer();
+  stopExamTimer();
+  detachTracking();
+  updateNavBar('#/results');
+  app.innerHTML = '<div class="card muted">Loading submitted result &amp; teacher marks…</div>';
+  try {
+    const [{ attempt }, { exam }] = await Promise.all([
+      api(`/api/progress?examId=${encodeURIComponent(examId)}&student=${encodeURIComponent(studentSlug)}&attemptId=${encodeURIComponent(attemptId)}`),
+      api(`/api/exam?id=${encodeURIComponent(examId)}`),
+    ]);
+    if (attempt?.status === 'completed') saveCompletedResult(attempt);
+    renderAttemptReport(attempt, exam, true);
+  } catch (e) {
+    app.innerHTML = `
+      <div class="card">
+        <h2>Could not load result</h2>
+        <p class="muted">${esc(e.message)}</p>
+        <a class="btn" href="#/">Back to Tests</a>
       </div>`;
   }
 }
@@ -1636,11 +1986,13 @@ function startMistakePractice(exam, wrongList) {
         <div class="q-prompt">${esc(publicQ.prompt)}</div>
         ${qType === 'short'
           ? `<input type="text" class="short-answer-input" id="retryShortInp" placeholder="Type your answer…">`
-          : `<div class="opt-grid ${(publicQ.options || []).some((o) => String(o).length > 48) ? 'single-col' : ''}">
-              ${(publicQ.options || []).map((opt, oi) => `
-                <button class="opt" data-oi="${oi}"><span class="opt-letter">${letters[oi] || oi + 1}</span><span>${esc(opt)}</span></button>
-              `).join('')}
-            </div>`}
+          : qType === 'blanks'
+            ? `<div id="retryBlanksBox">${Array.from({ length: publicQ.blankCount || item.blanks?.length || 1 }, (_, bi) => `<input type="text" class="blank-inline" data-rbi="${bi}" placeholder="blank ${bi + 1}">`).join('')}</div>`
+            : `<div class="opt-grid ${(publicQ.options || []).some((o) => String(o).length > 48) ? 'single-col' : ''}">
+                ${(publicQ.options || []).map((opt, oi) => `
+                  <button class="opt" data-oi="${oi}"><span class="opt-letter">${letters[oi] || oi + 1}</span><span>${esc(opt)}</span></button>
+                `).join('')}
+              </div>`}
         <div id="retryFb"></div>
         <div class="between" style="margin-top:14px">
           <button class="btn" id="retryCheckBtn">Check answer ✓</button>
@@ -1664,6 +2016,10 @@ function startMistakePractice(exam, wrongList) {
         const txt = document.getElementById('retryShortInp').value.trim();
         if (!txt) return;
         payload.text = txt;
+      } else if (qType === 'blanks') {
+        const vals = [...app.querySelectorAll('[data-rbi]')].map((el) => el.value.trim());
+        if (vals.some((v) => !v)) return;
+        payload.blanks = vals;
       } else {
         if (picked === null) return;
         payload.choice = picked;
@@ -1678,6 +2034,11 @@ function startMistakePractice(exam, wrongList) {
           const inp = document.getElementById('retryShortInp');
           inp.disabled = true;
           inp.classList.add(r.correct ? 'correct' : 'wrong');
+        } else if (qType === 'blanks') {
+          app.querySelectorAll('[data-rbi]').forEach((el, bi) => {
+            el.disabled = true;
+            el.classList.add(r.blankResults?.[bi] ? 'correct' : 'wrong');
+          });
         } else {
           app.querySelectorAll('.opt[data-oi]').forEach((x) => {
             x.disabled = true;
@@ -1686,7 +2047,11 @@ function startMistakePractice(exam, wrongList) {
             else if (oi === picked) x.classList.add('wrong');
           });
         }
-        const corrLabel = qType === 'short' ? (r.acceptedAnswers || []).join(' / ') : publicQ.options?.[r.correctIndex];
+        const corrLabel = qType === 'short'
+          ? (r.acceptedAnswers || []).join(' / ')
+          : qType === 'blanks'
+            ? (r.acceptedBlanks || []).map((a) => (a || []).join(' / ')).join(' | ')
+            : publicQ.options?.[r.correctIndex];
         document.getElementById('retryFb').innerHTML = `
           <div class="feedback ${r.correct ? 'ok' : 'bad'}">
             ${r.correct ? '✅ Spot on!' : `❌ Correct answer: ${esc(corrLabel)}.`}
@@ -1808,12 +2173,14 @@ function route() {
   const hash = location.hash || '#/';
   const examMatch = hash.match(/^#\/exam\/([\w-]+)/);
   const lbMatch = hash.match(/^#\/leaderboard(?:\/([\w-]+))?/);
+  const resMatch = hash.match(/^#\/result\/([\w-]+)\/([\w-]+)\/([\w-]+)/);
   if (S && S.status === 'in_progress') {
     stopLessonTimer();
     stopExamTimer();
     detachTracking();
   }
   if (examMatch) viewExam(examMatch[1]);
+  else if (resMatch) viewResult(resMatch[1], resMatch[2], resMatch[3]);
   else if (lbMatch) viewLeaderboard(lbMatch[1] || '');
   else if (hash.startsWith('#/admin')) viewAdmin();
   else viewHome();

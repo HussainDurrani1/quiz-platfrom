@@ -1,0 +1,191 @@
+{
+  "id": "grade5-science-matter-energy",
+  "title": "Grade 5 Science — Plants, Matter & Energy",
+  "subject": "Science",
+  "grade": 5,
+  "description": "Concept lessons come first, followed by MCQs, fill-in-the-blanks, and teacher-marked short questions covering photosynthesis, states of matter, and energy.",
+  "settings": {
+    "feedback": "instant",
+    "requireLessons": true,
+    "conceptFlow": "all-first",
+    "allowConceptPeek": true,
+    "questionsPerBatch": 2,
+    "tabSwitchLimit": 3,
+    "showLeaderboard": true
+  },
+  "topics": [
+    {
+      "id": "photosynthesis-plant-nutrition",
+      "title": "Photosynthesis & Plant Nutrition",
+      "lang": "en",
+      "lesson": "<p>Unlike animals, green plants make their own food using a process called <strong>photosynthesis</strong> (<em>photo</em> = light, <em>synthesis</em> = putting together).</p><ul><li><strong>Ingredients needed:</strong> sunlight (energy), water (absorbed by roots), and carbon dioxide (taken in through tiny leaf pores called <em>stomata</em>).</li><li><strong>Chlorophyll:</strong> the green pigment inside leaves that traps sunlight.</li><li><strong>What is made:</strong> glucose (sugar for plant growth) and <strong>oxygen</strong> gas, which is released into the air.</li></ul><p><strong>Remember:</strong> Plants need light to keep chlorophyll active. A healthy plant kept in complete darkness cannot make glucose and its leaves slowly turn pale yellow.</p>",
+      "quickCheck": [
+        {
+          "type": "mcq",
+          "prompt": "Which green pigment traps sunlight inside plant leaves?",
+          "options": ["Stomata", "Chlorophyll", "Glucose", "Nitrogen"],
+          "correctIndex": 1,
+          "explanation": "Chlorophyll gives leaves their green colour and captures light energy."
+        },
+        {
+          "type": "blanks",
+          "prompt": "Plants absorb water through their ___ and take in carbon dioxide through tiny pores called ___.",
+          "blanks": [
+            ["roots", "root"],
+            ["stomata", "stoma"]
+          ],
+          "caseSensitive": false,
+          "explanation": "Roots pull up water from the soil, while stomata on leaves let gases move in and out."
+        }
+      ],
+      "questions": [
+        {
+          "type": "mcq",
+          "maxMarks": 1,
+          "prompt": "Which gas do green plants release into the air during photosynthesis?",
+          "options": ["Carbon dioxide", "Nitrogen", "Oxygen", "Hydrogen"],
+          "correctIndex": 2,
+          "explanation": "Photosynthesis uses carbon dioxide and water to produce glucose and oxygen."
+        },
+        {
+          "type": "blanks",
+          "maxMarks": 2,
+          "prompt": "During photosynthesis, leaves use ___ energy to turn water and ___ into glucose sugar.",
+          "blanks": [
+            ["sunlight", "solar", "light"],
+            ["carbon dioxide", "co2"]
+          ],
+          "caseSensitive": false,
+          "explanation": "Sunlight provides energy for carbon dioxide and water to combine into glucose."
+        },
+        {
+          "type": "short",
+          "maxMarks": 1,
+          "prompt": "What sugar is made by a plant as food during photosynthesis?",
+          "acceptedAnswers": ["glucose", "sugar"],
+          "caseSensitive": false,
+          "explanation": "Plants make glucose (a simple sugar) for energy and growth."
+        },
+        {
+          "type": "writing",
+          "maxMarks": 3,
+          "minWords": 12,
+          "prompt": "Short Question: Suppose two identical potted plants get enough water, but Plant B is kept inside a dark cupboard for a week. What will happen to Plant B's leaves and why?",
+          "rubric": "1 mark for stating leaves turn pale/yellow or wilt; 2 marks for explaining lack of sunlight stops photosynthesis/food making.",
+          "sampleAnswer": "Plant B's leaves will turn pale yellow and become weak because without sunlight it cannot perform photosynthesis to make glucose food."
+        }
+      ]
+    },
+    {
+      "id": "states-of-matter",
+      "title": "States of Matter & Changes",
+      "lang": "en",
+      "lesson": "<p>Everything around us is <strong>matter</strong>, which exists mainly in three states: <strong>solid</strong>, <strong>liquid</strong>, and <strong>gas</strong>.</p><ul><li><strong>Solids</strong> (wood, ice): fixed shape and fixed volume; particles are tightly packed.</li><li><strong>Liquids</strong> (water, oil): take the shape of their container, fixed volume; particles slide past one another.</li><li><strong>Gases</strong> (steam, air): spread out to fill any space; no fixed shape or fixed volume.</li></ul><p>Heating adds energy: <em>melting</em> (solid to liquid) and <em>evaporation</em> (liquid to gas). Cooling removes energy: <em>freezing</em> (liquid to solid) and <strong>condensation</strong> (gas turning back into liquid droplets when it meets a cold surface).</p>",
+      "quickCheck": [
+        {
+          "type": "mcq",
+          "prompt": "Which state of matter has a definite volume but takes the shape of whatever container holds it?",
+          "options": ["Solid", "Liquid", "Gas", "Steam"],
+          "correctIndex": 1,
+          "explanation": "Liquids keep the same volume while flowing to match their container's shape."
+        },
+        {
+          "type": "mcq",
+          "prompt": "What do we call the change of a liquid into water vapour (gas) when heated?",
+          "options": ["Freezing", "Melting", "Evaporation", "Condensation"],
+          "correctIndex": 2,
+          "explanation": "Evaporation happens when liquid particles gain heat and escape as gas."
+        }
+      ],
+      "questions": [
+        {
+          "type": "mcq",
+          "maxMarks": 1,
+          "prompt": "In which state of matter are particles packed most tightly together in fixed positions?",
+          "options": ["Solid", "Liquid", "Gas", "Vapour"],
+          "correctIndex": 0,
+          "explanation": "Solid particles stay tightly locked together, giving solids a fixed shape."
+        },
+        {
+          "type": "blanks",
+          "maxMarks": 2,
+          "prompt": "Ice changes into liquid water by ___, and liquid water turns back into ice by ___.",
+          "blanks": [
+            ["melting", "melt"],
+            ["freezing", "freeze"]
+          ],
+          "caseSensitive": false,
+          "explanation": "Melting happens when ice warms up above 0°C; freezing happens when water cools down."
+        },
+        {
+          "type": "mcq",
+          "maxMarks": 1,
+          "prompt": "Why does perfume sprayed in one corner of a room soon smell everywhere?",
+          "options": [
+            "Perfume freezes quickly",
+            "Gas particles spread out freely in all directions",
+            "Solids dissolve in walls",
+            "Liquid stays in one spot"
+          ],
+          "correctIndex": 1,
+          "explanation": "Gas particles move fast and spread out to fill the whole room."
+        },
+        {
+          "type": "writing",
+          "maxMarks": 3,
+          "minWords": 12,
+          "prompt": "Short Question: You pour ice-cold juice into a dry glass on a warm day. After 2 minutes, tiny water droplets appear on the outside of the glass. Explain where those droplets came from.",
+          "rubric": "1 mark for saying droplets come from water vapour in the warm air (not leaking through the glass); 2 marks for naming condensation on the cold glass.",
+          "sampleAnswer": "Invisible water vapour in the warm air touches the cold outside surface of the glass, cools down, and turns into liquid water droplets through condensation."
+        }
+      ]
+    },
+    {
+      "id": "forms-of-energy",
+      "title": "Energy Sources & Conservation",
+      "lang": "en",
+      "lesson": "<p><strong>Energy</strong> is the ability to do work or cause a change. Energy is never destroyed — it changes from one form to another!</p><ul><li><strong>Examples of energy change:</strong> a toaster turns <em>electrical</em> energy into <em>heat</em> energy; a solar panel turns <em>light</em> energy into <em>electrical</em> energy.</li><li><strong>Renewable energy:</strong> sources that nature naturally replaces quickly, such as <strong>solar</strong> (sun), <strong>wind</strong>, and <strong>hydro</strong> (moving water).</li><li><strong>Non-renewable energy:</strong> coal, oil, and natural gas, which took millions of years to form and can run out.</li></ul>",
+      "quickCheck": [
+        {
+          "type": "blanks",
+          "prompt": "Solar panels capture energy from the ___ to produce ___.",
+          "blanks": [
+            ["sun", "sunlight"],
+            ["electricity", "electrical energy"]
+          ],
+          "caseSensitive": false,
+          "explanation": "Solar cells convert sunlight directly into electrical energy."
+        }
+      ],
+      "questions": [
+        {
+          "type": "mcq",
+          "maxMarks": 1,
+          "prompt": "Which of these is a renewable energy source?",
+          "options": ["Coal", "Natural gas", "Wind", "Petrol"],
+          "correctIndex": 2,
+          "explanation": "Wind is naturally replenished and does not run out like fossil fuels."
+        },
+        {
+          "type": "blanks",
+          "maxMarks": 2,
+          "prompt": "When you switch on an electric fan, electrical energy changes mostly into ___ energy, while a burning candle gives off heat and ___ energy.",
+          "blanks": [
+            ["kinetic", "motion", "movement", "mechanical"],
+            ["light"]
+          ],
+          "caseSensitive": false,
+          "explanation": "Spinning blades have motion/kinetic energy, and a flame produces heat and light."
+        },
+        {
+          "type": "writing",
+          "maxMarks": 4,
+          "minWords": 15,
+          "prompt": "Short Question: Name two renewable sources of energy and describe two simple habits your family can follow at home to save electricity.",
+          "rubric": "2 marks for two correct renewable sources (e.g. solar, wind, hydro); 2 marks for two practical electricity-saving habits.",
+          "sampleAnswer": "Two renewable sources are solar energy and wind energy. At home we can switch off lights and fans when leaving a room, and unplug chargers when devices are full."
+        }
+      ]
+    }
+  ]
+}

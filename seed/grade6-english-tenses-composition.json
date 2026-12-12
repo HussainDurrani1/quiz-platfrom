@@ -1,0 +1,185 @@
+{
+  "id": "grade6-english-tenses-composition",
+  "title": "Grade 6 English — Tenses, Punctuation & Short Writing",
+  "subject": "English",
+  "grade": 6,
+  "description": "Read every grammar concept first, then answer MCQs, inline fill-in-the-blanks, exact short answers, and teacher-marked short composition questions.",
+  "settings": {
+    "feedback": "instant",
+    "requireLessons": true,
+    "conceptFlow": "all-first",
+    "allowConceptPeek": true,
+    "questionsPerBatch": 2,
+    "tabSwitchLimit": 3,
+    "showLeaderboard": true
+  },
+  "topics": [
+    {
+      "id": "past-tenses-usage",
+      "title": "Simple Past vs Past Continuous",
+      "lang": "en",
+      "lesson": "<p>We often use two past tenses together to tell a clear story:</p><ul><li><strong>Simple Past</strong> (<em>walked, saw, rang</em>): a finished action or sudden event at a specific time in the past.</li><li><strong>Past Continuous</strong> (<em>was/were + verb-ing</em>): an action that was <strong>already in progress</strong> at a moment in the past.</li></ul><p><strong>Golden Pattern:</strong> Long background action (<em>Past Continuous</em>) + sudden interrupting action (<em>Simple Past</em>).<br>Example: <em>I <strong>was reading</strong> a mystery novel when the lights <strong>went</strong> out.</em></p>",
+      "quickCheck": [
+        {
+          "type": "mcq",
+          "prompt": "Which sentence shows an ongoing past action interrupted by a sudden event?",
+          "options": [
+            "We played cricket when it was raining.",
+            "We were playing cricket when it started to rain.",
+            "We play cricket when it started to rain.",
+            "We were play cricket when rain start."
+          ],
+          "correctIndex": 1,
+          "explanation": "'Were playing' sets the background action; 'started' is the sudden event."
+        },
+        {
+          "type": "short",
+          "prompt": "Write the simple past tense of the irregular verb 'teach'.",
+          "acceptedAnswers": ["taught"],
+          "caseSensitive": false,
+          "explanation": "Teach changes to taught (not teached)."
+        }
+      ],
+      "questions": [
+        {
+          "type": "mcq",
+          "maxMarks": 1,
+          "prompt": "While Hina ___ dinner, her cousin knocked at the front door.",
+          "options": ["cooked", "was cooking", "is cooking", "were cooking"],
+          "correctIndex": 1,
+          "explanation": "Use singular 'was cooking' with 'while' for the ongoing background action."
+        },
+        {
+          "type": "blanks",
+          "maxMarks": 2,
+          "prompt": "Last evening I ___ (walk) home when I ___ (find) a lost puppy near the park gate.",
+          "blanks": [
+            ["was walking"],
+            ["found"]
+          ],
+          "caseSensitive": false,
+          "explanation": "'was walking' was in progress; 'found' is the sudden finished action."
+        },
+        {
+          "type": "blanks",
+          "maxMarks": 2,
+          "prompt": "Yesterday, the students ___ (write) neatly in their notebooks before the bell ___ (ring).",
+          "blanks": [
+            ["were writing", "wrote"],
+            ["rang"]
+          ],
+          "caseSensitive": false,
+          "explanation": "Plural 'students' takes 'were writing' (or simple past 'wrote'), and 'ring' in the past is 'rang'."
+        },
+        {
+          "type": "writing",
+          "maxMarks": 3,
+          "minWords": 10,
+          "prompt": "Short Writing: Write 2 complete sentences about something surprising that happened while you or your family were doing an everyday activity.",
+          "rubric": "1 mark for correct Past Continuous; 1 mark for Simple Past interruption; 1 mark for clear punctuation & meaning.",
+          "sampleAnswer": "I was watering the garden plants when a bright green parrot landed on the fence. It stayed for a whole minute before flying back into the mango tree."
+        }
+      ]
+    },
+    {
+      "id": "punctuation-apostrophes-speech",
+      "title": "Apostrophes & Direct Speech",
+      "lang": "en",
+      "lesson": "<p>Two punctuation marks cause the most mistakes in exams:</p><ul><li><strong>Apostrophe (') for possession or contraction:</strong> <em>girl's book</em> (1 girl), <em>girls' books</em> (more than 1 girl), <em>don't</em> = do not. Care with <strong>its</strong> (belonging to it) vs <strong>it's</strong> (it is).</li><li><strong>Quotation Marks (\" \") for exact spoken words:</strong> Put the comma or question mark <em>inside</em> the closing quotation mark.<br>Example: <em>\"Did you finish your homework?\" asked Father.</em></li></ul>",
+      "quickCheck": [
+        {
+          "type": "mcq",
+          "prompt": "Choose the sentence that uses 'it's' or 'its' correctly.",
+          "options": [
+            "The dog wagged it's tail happily.",
+            "Its raining outside today.",
+            "The cat licked its paw after drinking milk.",
+            "Its' time for assembly."
+          ],
+          "correctIndex": 2,
+          "explanation": "Possessive 'its' has no apostrophe; 'it's' always means 'it is' or 'it has'."
+        }
+      ],
+      "questions": [
+        {
+          "type": "mcq",
+          "maxMarks": 1,
+          "prompt": "Which sentence uses the plural possessive apostrophe correctly for more than one student?",
+          "options": [
+            "The student's bags were lined up outside the hall.",
+            "The students' bags were lined up outside the hall.",
+            "The students bag's were lined up outside the hall.",
+            "The students bags' were lined up outside the hall."
+          ],
+          "correctIndex": 1,
+          "explanation": "For plural nouns ending in s (students), put the apostrophe after the s: students'."
+        },
+        {
+          "type": "blanks",
+          "maxMarks": 2,
+          "prompt": "Write the full two words for each contraction: \"We've\" means ___, and \"won't\" means ___.",
+          "blanks": [
+            ["we have"],
+            ["will not"]
+          ],
+          "caseSensitive": false,
+          "explanation": "'We've' = we have, and 'won't' = will not."
+        },
+        {
+          "type": "short",
+          "maxMarks": 1,
+          "prompt": "Fix the missing apostrophe in: 'Sarahs bicycle is parked near the gate.' (Write only the corrected word 'Sarahs')",
+          "acceptedAnswers": ["Sarah's", "sarah's"],
+          "caseSensitive": false,
+          "explanation": "The bicycle belongs to Sarah, so it needs 's: Sarah's."
+        },
+        {
+          "type": "writing",
+          "maxMarks": 3,
+          "minWords": 8,
+          "prompt": "Short Question: Rewrite this sentence using correct quotation marks, capital letters, and punctuation:  bilal asked have you seen my science notebook",
+          "rubric": "1 mark for capitalizing Bilal and Have; 1 mark for quotation marks around spoken question; 1 mark for comma/question mark placement.",
+          "sampleAnswer": "Bilal asked, \"Have you seen my science notebook?\""
+        }
+      ]
+    },
+    {
+      "id": "descriptive-paragraph-craft",
+      "title": "Descriptive Paragraph Craft",
+      "lang": "en",
+      "lesson": "<p>Good paragraphs paint a picture using <strong>sensory details</strong> (sight, sound, smell, touch) and <strong>vivid verbs</strong> instead of repeating words like <em>nice</em>, <em>good</em>, or <em>went</em>.</p><ul><li>Start with a clear <strong>topic sentence</strong>.</li><li>Add 2–3 supporting details with strong adjectives and verbs (e.g., <em>splashed</em>, <em>glistened</em>, <em>earthy smell</em>).</li><li>Finish with a closing thought or feeling.</li></ul>",
+      "quickCheck": [
+        {
+          "type": "mcq",
+          "prompt": "Which verb is more vivid than 'walked' when describing someone moving quietly so nobody hears?",
+          "options": ["tiptoed", "moved", "went", "came"],
+          "correctIndex": 0,
+          "explanation": "'Tiptoed' shows exactly how the person moved."
+        }
+      ],
+      "questions": [
+        {
+          "type": "mcq",
+          "maxMarks": 1,
+          "prompt": "Which sentence uses sensory detail best?",
+          "options": [
+            "The rain was nice and wet.",
+            "Cool raindrops drummed on the tin roof while the fresh smell of wet soil filled the veranda.",
+            "It rained in the afternoon for an hour.",
+            "Water came down from the clouds."
+          ],
+          "correctIndex": 1,
+          "explanation": "It includes touch ('cool'), sound ('drummed'), and smell ('fresh smell of wet soil')."
+        },
+        {
+          "type": "writing",
+          "maxMarks": 5,
+          "minWords": 25,
+          "prompt": "Creative Short Writing: Write a 4 to 5 sentence paragraph describing a rainy afternoon in your neighbourhood. Include at least two sensory details (sight, sound, smell, or touch) and one vivid verb.",
+          "rubric": "2 marks for sensory details & vivid vocabulary; 2 marks for sentence flow & topic coherence; 1 mark for grammar and punctuation.",
+          "sampleAnswer": "Dark grey clouds rolled over the rooftops before cool raindrops drummed steadily against our windowpanes. Soon, shimmering puddles formed along the street while the earthy scent of wet soil drifted into the house. Children in bright raincoats splashed cheerfully through the water, and shopkeepers leaned out to watch the storm cool the warm air. Everything looked fresh and sparkling clean by the time the sun peeked back out."
+        }
+      ]
+    }
+  ]
+}

@@ -10,8 +10,8 @@ function authed(req) {
 }
 
 function normalizeBankItem(q) {
-  const type = q.type === 'short' ? 'short' : 'mcq';
-  return {
+  const type = ['short', 'blanks', 'writing'].includes(q.type) ? q.type : 'mcq';
+  const base = {
     id: q.id || `bq-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
     subject: String(q.subject || 'General').trim(),
     tag: String(q.tag || '').trim(),
@@ -20,17 +20,35 @@ function normalizeBankItem(q) {
     prompt: String(q.prompt || '').trim(),
     image: String(q.image || '').trim(),
     audio: String(q.audio || '').trim(),
-    ...(type === 'short'
-      ? {
-          acceptedAnswers: (q.acceptedAnswers || []).map((a) => String(a || '').trim()).filter(Boolean),
-          caseSensitive: Boolean(q.caseSensitive),
-        }
-      : {
-          options: (q.options || []).map((o) => String(o || '').trim()),
-          correctIndex: Number(q.correctIndex || 0),
-        }),
+    maxMarks: Math.max(1, Number(q.maxMarks) || 1),
     explanation: String(q.explanation || '').trim(),
     createdAt: q.createdAt || new Date().toISOString(),
+  };
+  if (type === 'short') {
+    return {
+      ...base,
+      acceptedAnswers: (q.acceptedAnswers || []).map((a) => String(a || '').trim()).filter(Boolean),
+      caseSensitive: Boolean(q.caseSensitive),
+    };
+  }
+  if (type === 'blanks') {
+    return {
+      ...base,
+      blanks: (q.blanks || []).map((arr) => (arr || []).map((a) => String(a || '').trim()).filter(Boolean)),
+      caseSensitive: Boolean(q.caseSensitive),
+    };
+  }
+  if (type === 'writing') {
+    return {
+      ...base,
+      minWords: Math.max(0, Number(q.minWords) || 0),
+      rubric: String(q.rubric || '').trim(),
+    };
+  }
+  return {
+    ...base,
+    options: (q.options || []).map((o) => String(o || '').trim()),
+    correctIndex: Number(q.correctIndex || 0),
   };
 }
 
@@ -57,6 +75,7 @@ export default async function handler(req, res) {
         if (!item.prompt) continue;
         if (item.type === 'mcq' && item.options.length < 2) continue;
         if (item.type === 'short' && item.acceptedAnswers.length < 1) continue;
+        if (item.type === 'blanks' && (!item.blanks.length || item.blanks.some((arr) => !arr.length))) continue;
         // Avoid exact duplicate prompt+type in same subject
         const dup = list.find((x) => x.prompt === item.prompt && x.type === item.type && x.subject === item.subject);
         if (!dup) {

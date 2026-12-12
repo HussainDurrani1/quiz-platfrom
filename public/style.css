@@ -881,3 +881,66 @@ tr.clickable.selected { background: #eff6ff; }
 .podium-card.rank-3 { border-color: #fdba74; background: linear-gradient(180deg, #fff7ed 0%, #ffffff 65%); }
 .podium-medal { font-size: 30px; line-height: 1; margin-bottom: 6px; }
 @media (max-width: 700px) { .podium-grid { grid-template-columns: 1fr; } }
+
+/* Inline Fill-in-the-Blanks & Creative Writing */
+.blank-sentence {
+  font-size: 16.5px;
+  font-weight: 600;
+  line-height: 2.1;
+  color: var(--ink);
+  margin: 0 0 10px;
+}
+.blank-inline {
+  display: inline-block;
+  width: auto !important;
+  min-width: 105px;
+  max-width: 220px;
+  padding: 3px 10px !important;
+  margin: 2px 4px !important;
+  border: 1.5px solid #93c5fd !important;
+  border-radius: 8px !important;
+  font-size: 15px !important;
+  font-weight: 600;
+  background: #f8fbff !important;
+  vertical-align: baseline;
+}
+.blank-inline:focus {
+  border-color: var(--brand) !important;
+  background: #fff !important;
+}
+.blank-inline.correct { border-color: #16a34a !important; background: var(--ok-bg) !important; color: var(--ok) !important; }
+.blank-inline.wrong { border-color: var(--bad) !important; background: var(--bad-bg) !important; color: var(--bad) !important; }
+
+.writing-input {
+  width: 100%;
+  min-height: 135px;
+  padding: 12px 14px;
+  border: 1.5px solid #cbd5e1;
+  border-radius: 12px;
+  font-size: 15.5px;
+  line-height: 1.65;
+  resize: vertical;
+  margin: 0 !important;
+}
+.word-count {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 6px;
+}
+
+.review-card {
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line-soft);
+}
+.review-card:last-child { border-bottom: 0; }
+.teacher-note {
+  margin-top: 8px;
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  border-radius: 10px;
+  padding: 9px 12px;
+  font-size: 13.5px;
+  color: #1e3a8a;
+}

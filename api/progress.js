@@ -2,7 +2,7 @@
 // Supports starting an attempt, saving every 2-question "Check questions" batch,
 // recording lesson completion, logging tab/app switches and site closes (incl. mobile beacons),
 // resuming from server/device, and finishing an attempt.
-import { getExam, gradeQuestion, computeRewards } from '../lib/exams.js';
+import { getExam, gradeQuestion, recomputeAttempt } from '../lib/exams.js';
 import { getJSON, putJSON, listKeys, slugify } from '../lib/store.js';
 
 function parseBody(req) {
@@ -51,45 +51,6 @@ function mergeLessons(existing = [], incoming = []) {
   return [...map.values()];
 }
 
-function recomputeAttempt(exam, attempt) {
-  const byKey = new Map();
-  for (const a of (attempt.answers || [])) {
-    if (a == null) continue;
-    byKey.set(`${a.topicIndex}:${a.questionIndex}`, a);
-  }
-  const answers = [...byKey.values()].sort((x, y) =>
-    x.topicIndex !== y.topicIndex ? x.topicIndex - y.topicIndex : x.questionIndex - y.questionIndex
-  );
-
-  const perTopic = (exam.topics || []).map((t, ti) => {
-    const total = (t.questions || []).length;
-    const topicAnswers = answers.filter((a) => a.topicIndex === ti);
-    const correct = topicAnswers.filter((a) => a.correct).length;
-    return {
-      topicIndex: ti,
-      topicId: t.id || `section-${ti + 1}`,
-      title: t.title,
-      correct,
-      answered: topicAnswers.length,
-      total,
-      completed: total > 0 && topicAnswers.length >= total,
-    };
-  });
-
-  const totalQuestions = perTopic.reduce((n, p) => n + p.total, 0);
-  const score = answers.filter((a) => a.correct).length;
-  const answered = answers.length;
-
-  attempt.answers = answers;
-  attempt.perTopic = perTopic;
-  attempt.totalQuestions = totalQuestions;
-  attempt.score = score;
-  attempt.answered = answered;
-  attempt.percent = totalQuestions ? Math.round((score / totalQuestions) * 100) : 0;
-  attempt.rewards = computeRewards(attempt);
-  return attempt;
-}
-
 function sanitizeForStudent(exam, attempt) {
   const hideAnswers = exam.settings?.feedback !== 'instant' && attempt.status !== 'completed';
   if (!hideAnswers) return attempt;
@@ -104,6 +65,8 @@ function sanitizeForStudent(exam, attempt) {
       title: p.title,
       answered: p.answered,
       total: p.total,
+      marksTotal: p.marksTotal,
+      pendingCount: p.pendingCount,
       completed: p.completed,
     })),
     answers: (attempt.answers || []).map((a) => ({
@@ -113,6 +76,11 @@ function sanitizeForStudent(exam, attempt) {
       type: a.type || 'mcq',
       choice: a.choice,
       text: a.text ?? null,
+      blanks: a.blanks || null,
+      needsReview: Boolean(a.needsReview),
+      maxMarks: a.maxMarks || 1,
+      awardedMarks: a.awardedMarks ?? null,
+      teacherComment: a.teacherComment || '',
       seconds: a.seconds ?? null,
       checkedAt: a.checkedAt || null,
     })),
@@ -137,9 +105,16 @@ function gradeList(exam, topicIndex, rawAnswers, now) {
       options: q.options || null,
       choice: res.choice,
       text: res.text,
+      blanks: res.blanks || null,
+      blankResults: res.blankResults || null,
+      acceptedBlanks: res.acceptedBlanks || null,
       correctIndex: res.correctIndex,
       acceptedAnswers: res.acceptedAnswers || null,
       correct: res.correct,
+      needsReview: Boolean(res.needsReview),
+      maxMarks: res.maxMarks || 1,
+      awardedMarks: res.awardedMarks ?? null,
+      teacherComment: res.teacherComment || '',
       explanation: res.explanation,
       seconds: a.seconds ?? null,
       checkedAt: now,
@@ -311,12 +286,27 @@ export default async function handler(req, res) {
               type: g.type,
               choice: g.choice,
               text: g.text,
+              blanks: g.blanks,
+              blankResults: g.blankResults,
+              acceptedBlanks: g.acceptedBlanks,
               correct: g.correct,
+              needsReview: g.needsReview,
+              maxMarks: g.maxMarks,
+              awardedMarks: g.awardedMarks,
               correctIndex: g.correctIndex,
               acceptedAnswers: g.acceptedAnswers,
               explanation: g.explanation,
             }
-          : { questionIndex: g.questionIndex, type: g.type, choice: g.choice, text: g.text, saved: true }
+          : {
+              questionIndex: g.questionIndex,
+              type: g.type,
+              choice: g.choice,
+              text: g.text,
+              blanks: g.blanks,
+              needsReview: g.needsReview,
+              maxMarks: g.maxMarks,
+              saved: true,
+            }
       ));
       const safe = sanitizeForStudent(exam, attempt);
       return res.status(200).json({
@@ -326,6 +316,8 @@ export default async function handler(req, res) {
         perTopic: safe.perTopic,
         answered: safe.answered,
         totalQuestions: safe.totalQuestions,
+        totalMarks: attempt.totalMarks,
+        pendingReviewCount: attempt.pendingReviewCount,
         score: instant ? attempt.score : undefined,
         rewards: instant ? attempt.rewards : undefined,
       });

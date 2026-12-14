@@ -1,1 +1,15 @@
-{"$schema":"https://openapi.vercel.sh/vercel.json","functions":{"api/*.js":{"includeFiles":"seed/**","maxDuration":30}}}
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "functions": {
+    "api/*.js": {
+      "includeFiles": "seed/**",
+      "maxDuration": 30
+    }
+  },
+  "crons": [
+    {
+      "path": "/api/cron-cleanup",
+      "schedule": "0 3 * * *"
+    }
+  ]
+}

@@ -944,3 +944,66 @@ tr.clickable.selected { background: #eff6ff; }
   font-size: 13.5px;
   color: #1e3a8a;
 }
+
+/* Multi-Tenant Class Codes, Student Attachments & Lightbox */
+.code-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-weight: 800;
+  font-size: 14px;
+  letter-spacing: 0.08em;
+  background: #eef2ff;
+  color: #3730a3;
+  border: 1px solid #c7d2fe;
+  padding: 4px 10px;
+  border-radius: 8px;
+}
+
+.attach-box {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border: 1.5px dashed #cbd5e1;
+  border-radius: 12px;
+  background: #f8fafc;
+}
+
+.attach-thumb {
+  display: block;
+  max-width: 260px;
+  max-height: 220px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  margin-top: 8px;
+  cursor: zoom-in;
+  object-fit: contain;
+  background: #fff;
+}
+
+.attach-deleted {
+  margin-top: 8px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  border: 1px dashed #cbd5e1;
+  background: #f8fafc;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.class-banner {
+  background: linear-gradient(135deg, #eef2ff 0%, #f0f9ff 100%);
+  border: 1px solid #c7d2fe;
+  border-radius: 16px;
+  padding: 18px 20px;
+  margin-bottom: 16px;
+}
+
+.modal-img {
+  max-width: 92vw;
+  max-height: 82vh;
+  border-radius: 12px;
+  display: block;
+  margin: 0 auto;
+  background: #fff;
+}

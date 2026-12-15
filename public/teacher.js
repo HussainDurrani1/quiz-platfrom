@@ -1135,7 +1135,7 @@ function renderTestsTab(classes, tests, attachMode) {
   document.getElementById('newTestBtn').onclick = () => {
     openTestBuilder({
       title: '', subject: '', grade: '', description: '',
-      settings: { feedback: 'instant', tabSwitchLimit: 3, autoSubmitOnSwitch: false, requireLessons: true, conceptFlow: 'all-first', allowConceptPeek: true, questionsPerBatch: 2, showLeaderboard: true },
+      settings: { feedback: 'instant', tabSwitchLimit: 3, autoSubmitOnSwitch: false, requireLessons: true, conceptFlow: 'all-first', allowConceptPeek: true, questionsPerBatch: 5, batchTimerSeconds: 0, batchAlarmMode: 'auto', showLeaderboard: true },
       topics: [{ id: 'section-1', title: 'Section 1', lang: 'en', lesson: '', quickCheck: [], questions: [{ type: 'mcq', prompt: '', options: ['', '', '', ''], correctIndex: 0, maxMarks: 1, allowAttachment: false, explanation: '' }] }],
     }, classes, true, attachMode);
   };
@@ -1231,7 +1231,21 @@ function openTestBuilder(initialTest, classes, isNew, attachMode) {
                 <option value="per-section" ${draft.settings.conceptFlow !== 'all-first' ? 'selected' : ''}>Per section</option>
               </select>
             </div>
-            <div><label class="field-label">Check step size</label><input type="number" min="1" max="10" id="tbBatch" value="${Number(draft.settings.questionsPerBatch || 2)}"></div>
+            <div><label class="field-label">Questions shown &amp; checked per step</label><input type="number" min="1" max="20" id="tbBatch" value="${Number(draft.settings.questionsPerBatch || 5)}"></div>
+          </div>
+          <div class="grid-2" style="margin:0">
+            <div>
+              <label class="field-label">Optional timer per question set (seconds, 0 = off)</label>
+              <input type="number" min="0" max="3600" id="tbBatchTimer" value="${Number(draft.settings.batchTimerSeconds || 0)}" placeholder="e.g. 60, 120, or 0 for untimed">
+            </div>
+            <div>
+              <label class="field-label">Alarm sound warning window</label>
+              <select id="tbAlarmMode">
+                <option value="auto" ${(draft.settings.batchAlarmMode || 'auto') === 'auto' ? 'selected' : ''}>Auto (last 10s for ≤1m, last 30s for &gt;1m)</option>
+                <option value="10" ${String(draft.settings.batchAlarmMode) === '10' ? 'selected' : ''}>Last 10 seconds</option>
+                <option value="30" ${String(draft.settings.batchAlarmMode) === '30' ? 'selected' : ''}>Last 30 seconds</option>
+              </select>
+            </div>
           </div>
           <div class="row" style="margin-top:6px">
             <label class="toggle-row"><input type="checkbox" id="tbReqL" ${draft.settings.requireLessons !== false ? 'checked' : ''}><span class="small">Require lessons</span></label>
@@ -1299,7 +1313,9 @@ function openTestBuilder(initialTest, classes, isNew, attachMode) {
     document.getElementById('tbDesc').oninput = (e) => { draft.description = e.target.value; };
     document.getElementById('tbFb').onchange = (e) => { draft.settings.feedback = e.target.value; };
     document.getElementById('tbFlow').onchange = (e) => { draft.settings.conceptFlow = e.target.value; };
-    document.getElementById('tbBatch').oninput = (e) => { draft.settings.questionsPerBatch = Math.max(1, Number(e.target.value) || 2); };
+    document.getElementById('tbBatch').oninput = (e) => { draft.settings.questionsPerBatch = Math.max(1, Number(e.target.value) || 5); };
+    document.getElementById('tbBatchTimer').oninput = (e) => { draft.settings.batchTimerSeconds = Math.max(0, Number(e.target.value) || 0); };
+    document.getElementById('tbAlarmMode').onchange = (e) => { draft.settings.batchAlarmMode = e.target.value; };
     document.getElementById('tbReqL').onchange = (e) => { draft.settings.requireLessons = e.target.checked; };
     document.getElementById('tbPeek').onchange = (e) => { draft.settings.allowConceptPeek = e.target.checked; };
     document.getElementById('tbLb').onchange = (e) => { draft.settings.showLeaderboard = e.target.checked; };

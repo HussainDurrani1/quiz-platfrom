@@ -9,7 +9,7 @@
     "requireLessons": true,
     "conceptFlow": "all-first",
     "allowConceptPeek": true,
-    "questionsPerBatch": 2,
+    "questionsPerBatch": 5,
     "tabSwitchLimit": 3,
     "showLeaderboard": true
   },

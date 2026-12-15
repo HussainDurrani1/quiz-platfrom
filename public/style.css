@@ -859,6 +859,31 @@ tr.clickable.selected { background: var(--surface-mid); }
   background: var(--card);
 }
 
+.timer-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--brand-soft);
+  color: var(--brand-dark);
+  border: 1px solid var(--brand-border);
+  border-radius: 999px;
+  padding: 4px 12px;
+  font-size: 13px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.timer-pill.warn {
+  background: var(--warn-bg);
+  color: var(--warn-text);
+  border-color: var(--warn-border);
+}
+.timer-pill.bad {
+  background: var(--bad-bg);
+  color: var(--bad-text);
+  border-color: var(--bad-border);
+  animation: pulseDot 0.9s infinite;
+}
+
 @media (max-width: 900px) {
   .qz-hero, .qz-role-grid, .qz-faq-grid { grid-template-columns: 1fr; }
   .qz-step-grid { grid-template-columns: 1fr; }

@@ -139,6 +139,66 @@ let trackingAttached = false;
 let lessonCleanup = null;
 let examTimerInterval = null;
 let heartbeatInterval = null;
+let audioCtx = null;
+
+function unlockAudio() {
+  try {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return null;
+    if (!audioCtx) audioCtx = new Ctx();
+    if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+    return audioCtx;
+  } catch { return null; }
+}
+
+function isAlarmMuted() {
+  try { return localStorage.getItem('qp_alarm_muted') === '1'; } catch { return false; }
+}
+
+function playAlarmBeep(urgent = false, isTimeout = false) {
+  if (isAlarmMuted()) return;
+  const ctx = unlockAudio();
+  if (!ctx) return;
+  try {
+    const beep = (freq, startOffset, dur, vol = 0.16) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(freq, ctx.currentTime + startOffset);
+      gain.gain.setValueAtTime(0.001, ctx.currentTime + startOffset);
+      gain.gain.exponentialRampToValueAtTime(vol, ctx.currentTime + startOffset + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + startOffset + dur);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(ctx.currentTime + startOffset);
+      osc.stop(ctx.currentTime + startOffset + dur + 0.02);
+    };
+    if (isTimeout) {
+      beep(784, 0, 0.16, 0.22);
+      beep(659, 0.18, 0.16, 0.22);
+      beep(523, 0.36, 0.28, 0.24);
+    } else if (urgent) {
+      beep(1046, 0, 0.11, 0.2);
+      beep(880, 0.14, 0.11, 0.2);
+    } else {
+      beep(880, 0, 0.14, 0.15);
+    }
+  } catch { /* ignore audio errors */ }
+}
+
+function computeAlarmThreshold(totalSec, mode) {
+  if (totalSec <= 0) return 0;
+  if (mode === '10') return Math.min(10, totalSec);
+  if (mode === '30') return Math.min(30, totalSec);
+  return totalSec > 60 ? 30 : Math.min(10, totalSec);
+}
+
+function fmtMMSS(sec) {
+  const s = Math.max(0, Math.floor(sec));
+  const m = Math.floor(s / 60);
+  const r = s % 60;
+  return `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
+}
 
 function stopLessonTimer() { if (lessonCleanup) { lessonCleanup(); lessonCleanup = null; } }
 function stopExamTimer() { if (examTimerInterval) { clearInterval(examTimerInterval); examTimerInterval = null; } }
@@ -933,10 +993,15 @@ function showSectionLesson(ti) {
 
 function showSectionBatch(ti) {
   stopLessonTimer();
+  stopExamTimer();
   const topic = S.exam.topics[ti];
   const rtl = topic.lang === 'ur' ? 'dir="rtl" lang="ur"' : '';
-  const batchSize = Math.max(1, Number(S.exam.settings?.questionsPerBatch || 2));
+  const batchSize = Math.max(1, Number(S.exam.settings?.questionsPerBatch || 5));
+  const batchTimerSec = Math.max(0, Number(S.exam.settings?.batchTimerSeconds || 0));
+  const batchAlarmMode = S.exam.settings?.batchAlarmMode || 'auto';
+  const alarmThreshold = computeAlarmThreshold(batchTimerSec, batchAlarmMode);
   const sec = S.sections[ti];
+  if (!S.timedOutBatches) S.timedOutBatches = {};
   S.activeView = 'test';
   S.activeTopicIndex = ti;
 
@@ -945,20 +1010,41 @@ function showSectionBatch(ti) {
   if (cursor === -1) cursor = 0;
 
   const renderBatch = () => {
+    stopExamTimer();
+    unlockAudio();
     const batchIndices = [];
     for (let qi = cursor; qi < Math.min(qs.length, cursor + batchSize); qi++) batchIndices.push(qi);
+    const hasUnchecked = batchIndices.some((qi) => !sec.checked[qi]);
     const localInputs = {};
     const qStartTs = Date.now();
+    const deadlineStorageKey = `qp_bt_${S.attemptId}_${ti}_${cursor}`;
+    const wasTimedOut = Boolean(S.timedOutBatches[`${ti}:${cursor}`]);
+
+    let deadlineMs = null;
+    if (batchTimerSec > 0 && hasUnchecked) {
+      try {
+        const stored = Number(localStorage.getItem(deadlineStorageKey) || 0);
+        deadlineMs = stored > 0 ? stored : (Date.now() + batchTimerSec * 1000);
+        if (!stored) localStorage.setItem(deadlineStorageKey, String(deadlineMs));
+      } catch {
+        deadlineMs = Date.now() + batchTimerSec * 1000;
+      }
+    }
 
     app.innerHTML = `
       <div class="between" style="margin-bottom:10px;flex-wrap:wrap;gap:8px">
         <button class="btn sm ghost" id="secBackHub">← All Sections</button>
         <div class="row">
+          ${batchTimerSec > 0 && hasUnchecked ? `
+            <span class="timer-pill" id="batchTimerPill">⏱ ${fmtMMSS(Math.max(0, Math.ceil((deadlineMs - Date.now()) / 1000)))}</span>
+            <button type="button" class="btn sm ghost" id="batchSoundBtn" title="Toggle countdown alarm sound">${isAlarmMuted() ? '🔇' : '🔊'}</button>
+          ` : ''}
           ${S.exam.settings?.allowConceptPeek && topic.lesson ? '<button class="btn sm ghost" id="peekConceptBtn">📖 Review Concept</button>' : ''}
           <span class="chip neutral">${esc(topic.title)}</span>
         </div>
       </div>
       <div class="live-bar" id="liveTrackBanner"></div>
+      ${wasTimedOut ? '<div class="warnbox">⏱ Time expired for this set of questions. Your entered answers have been locked and saved.</div>' : ''}
 
       ${batchIndices.map((qi) => {
         const q = qs[qi];
@@ -1035,11 +1121,11 @@ function showSectionBatch(ti) {
 
       <div class="between" style="margin-top:12px;flex-wrap:wrap;gap:8px">
         <div class="row">
-          ${cursor > 0 ? '<button class="btn ghost" id="prevBatchBtn">← Previous</button>' : ''}
-          ${batchIndices.some((qi) => !sec.checked[qi]) ? '<button class="btn lg" id="checkBatchBtn">Check &amp; Save Questions ✓</button>' : ''}
+          ${cursor > 0 && !(batchTimerSec > 0 && hasUnchecked) ? '<button class="btn ghost" id="prevBatchBtn">← Previous</button>' : ''}
+          ${hasUnchecked ? '<button class="btn lg" id="checkBatchBtn">Check &amp; Save Questions ✓</button>' : ''}
         </div>
         ${cursor + batchSize < qs.length
-          ? '<button class="btn secondary" id="nextBatchBtn">Next Questions →</button>'
+          ? `<button class="btn secondary" id="nextBatchBtn" ${batchTimerSec > 0 && hasUnchecked ? 'disabled title="Complete or wait for timer on current set first"' : ''}>Next Questions →</button>`
           : '<button class="btn ok lg" id="finishOrNextSecBtn">' + (ti + 1 < S.exam.topics.length ? 'Next Section →' : 'Submit Final Test ✓') + '</button>'}
       </div>`;
 
@@ -1107,7 +1193,7 @@ function showSectionBatch(ti) {
       };
     });
 
-    document.getElementById('checkBatchBtn')?.addEventListener('click', async () => {
+    const submitBatch = async (forcedByTimer = false) => {
       const btn = document.getElementById('checkBatchBtn');
       const secSpent = Math.max(1, Math.round((Date.now() - qStartTs) / 1000 / Math.max(1, batchIndices.length)));
       const payloadAnswers = [];
@@ -1118,27 +1204,30 @@ function showSectionBatch(ti) {
         const qt = q.type || 'mcq';
         if (qt === 'blanks') {
           const vals = [...app.querySelectorAll(`[data-qb^="${qi}:"]`)].map((el) => el.value.trim());
-          if (vals.some((v) => !v)) { alert(`Please fill all blanks in Question ${qi + 1}.`); return; }
+          if (!forcedByTimer && vals.some((v) => !v)) { alert(`Please fill all blanks in Question ${qi + 1}.`); return; }
           payloadAnswers.push({ questionIndex: qi, blanks: vals, seconds: secSpent });
         } else if (qt === 'writing') {
-          const txt = app.querySelector(`[data-qw="${qi}"]`).value.trim();
+          const txt = app.querySelector(`[data-qw="${qi}"]`)?.value.trim() || '';
           const hasPhoto = sec.attachments[qi]?.status === 'active';
-          if (!txt && !hasPhoto) { alert(`Please type an answer or attach a photo for Question ${qi + 1}.`); return; }
+          if (!forcedByTimer && !txt && !hasPhoto) { alert(`Please type an answer or attach a photo for Question ${qi + 1}.`); return; }
           payloadAnswers.push({ questionIndex: qi, text: txt, seconds: secSpent });
         } else if (qt === 'short') {
-          const txt = app.querySelector(`[data-qs="${qi}"]`).value.trim();
-          if (!txt) { alert(`Please enter an answer for Question ${qi + 1}.`); return; }
+          const txt = app.querySelector(`[data-qs="${qi}"]`)?.value.trim() || '';
+          if (!forcedByTimer && !txt) { alert(`Please enter an answer for Question ${qi + 1}.`); return; }
           payloadAnswers.push({ questionIndex: qi, text: txt, seconds: secSpent });
         } else {
-          const ch = localInputs[qi]?.choice;
-          if (ch == null) { alert(`Please select an option for Question ${qi + 1}.`); return; }
+          const ch = localInputs[qi]?.choice ?? null;
+          if (!forcedByTimer && ch == null) { alert(`Please select an option for Question ${qi + 1}.`); return; }
           payloadAnswers.push({ questionIndex: qi, choice: ch, seconds: secSpent });
         }
       }
 
       if (!payloadAnswers.length) return;
-      btn.disabled = true;
-      btn.textContent = 'Saving…';
+      stopExamTimer();
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = forcedByTimer ? 'Time Up — Locking…' : 'Saving…';
+      }
       try {
         const res = await post('/api/quiz', {
           action: 'checkBatch',
@@ -1150,16 +1239,57 @@ function showSectionBatch(ti) {
         });
         S.lastCheckedAt = res.lastCheckedAt;
         for (const r of (res.results || [])) sec.checked[r.questionIndex] = r;
+        try { localStorage.removeItem(deadlineStorageKey); } catch { /* ignore */ }
+        if (forcedByTimer) {
+          S.timedOutBatches[`${ti}:${cursor}`] = true;
+          playAlarmBeep(false, true);
+        }
         renderBatch();
       } catch (e) {
-        btn.disabled = false;
-        btn.textContent = 'Check & Save Questions ✓';
-        alert(e.message);
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = 'Check & Save Questions ✓';
+        }
+        if (!forcedByTimer) alert(e.message);
       }
+    };
+
+    document.getElementById('checkBatchBtn')?.addEventListener('click', () => { unlockAudio(); submitBatch(false); });
+
+    document.getElementById('batchSoundBtn')?.addEventListener('click', () => {
+      const next = !isAlarmMuted();
+      try { localStorage.setItem('qp_alarm_muted', next ? '1' : '0'); } catch { /* ignore */ }
+      if (!next) unlockAudio();
+      const sbBtn = document.getElementById('batchSoundBtn');
+      if (sbBtn) sbBtn.textContent = next ? '🔇' : '🔊';
     });
 
-    document.getElementById('prevBatchBtn')?.addEventListener('click', () => { cursor = Math.max(0, cursor - batchSize); renderBatch(); });
-    document.getElementById('nextBatchBtn')?.addEventListener('click', () => { cursor += batchSize; renderBatch(); });
+    if (batchTimerSec > 0 && hasUnchecked && deadlineMs) {
+      let lastBeepSec = null;
+      let forceTriggered = false;
+      const tickBatchTimer = () => {
+        const leftSec = Math.max(0, Math.ceil((deadlineMs - Date.now()) / 1000));
+        const pill = document.getElementById('batchTimerPill');
+        if (pill) {
+          pill.textContent = `⏱ ${fmtMMSS(leftSec)}`;
+          pill.classList.toggle('bad', leftSec <= alarmThreshold);
+          pill.classList.toggle('warn', leftSec > alarmThreshold && leftSec <= Math.min(batchTimerSec, alarmThreshold * 2));
+        }
+        if (leftSec > 0 && leftSec <= alarmThreshold && lastBeepSec !== leftSec) {
+          lastBeepSec = leftSec;
+          playAlarmBeep(leftSec <= 3, false);
+        }
+        if (leftSec <= 0 && !forceTriggered) {
+          forceTriggered = true;
+          submitBatch(true);
+        }
+      };
+      tickBatchTimer();
+      examTimerInterval = setInterval(tickBatchTimer, 350);
+    }
+
+    document.getElementById('prevBatchBtn')?.addEventListener('click', () => { stopExamTimer(); cursor = Math.max(0, cursor - batchSize); renderBatch(); });
+    document.getElementById('nextBatchBtn')?.addEventListener('click', () => { stopExamTimer(); cursor += batchSize; renderBatch(); });
     document.getElementById('finishOrNextSecBtn')?.addEventListener('click', () => {
       if (ti + 1 < S.exam.topics.length) {
         if (isLessonDone(ti + 1)) showSectionBatch(ti + 1);

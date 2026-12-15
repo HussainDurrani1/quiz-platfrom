@@ -1,110 +1,115 @@
-# Quiz Platform
+# Quizify
 
-Tracked quiz/exam web app for tutoring: students open a link, enter their name,
-read lessons (time + scroll + 2-question quick check tracked), then take a test
-where tab/app switching is detected, logged, warned, and auto-submits after a
-configurable number of switches. Every attempt is saved for the teacher.
+A calm, mobile-friendly **multi-teacher private classroom assessment platform** built for tutors, schools, and independent educators. Teachers organize isolated classes, build concept-first quizzes with rich question types, monitor live student progress and browser integrity, and mark written or handwritten work—while students join in two taps with a 6-character Class Code.
 
-**Cost: free forever on free tiers** — Vercel Hobby hosting + Vercel Blob
-storage (private JSON documents). No database server, no card.
+Live deployment: **https://quiz-platform-zeta-five.vercel.app**
 
-## How it works
+---
 
-- **Exams are data, not code.** An exam is one JSON object (see format below).
-  Seed exams live in `seed/*.json` in this repo; exams created/edited in the
-  admin UI live in Blob storage under `exams/<id>.json` and override seeds.
-- **Attempts** are JSON documents in Blob under
-  `attempts/<examId>/<studentSlug>/<id>.json` — score is computed server-side,
-  correct answers never ship to the student's browser.
-- Frontend: `public/` (vanilla JS, hash routing). Backend: `api/*.js`
-  Vercel serverless functions. Storage layer: `lib/store.js`
-  (Blob in production, local `.data/` folder when no token — for dev).
+## Interface Overview
 
-## Student links
+### Landing & Student Class Entry (Light & Dark Themes)
+Students join directly using a 6-character **Class Code** (`#/c/<CODE>`) without needing personal email registration. Light and dark modes switch instantly and persist per device.
 
-- Home (all exams): `/`
-- One exam: `/#/exam/<exam-id>` — e.g. `/#/exam/grade7-english-urdu`,
-  `/#/exam/grade4-english`. The teacher dashboard has a "Copy link" button.
+| Light Mode | Dark Mode |
+|---|---|
+| ![Quizify Light Mode Home](docs/screenshots/landing-light.png) | ![Quizify Dark Mode Home](docs/screenshots/landing-dark.png) |
 
-## Teacher dashboard
+### Teacher Workspace
+Teachers get a dedicated sidebar workspace for managing private classes, rosters, student progress & inline grading, tests, and a reusable Question Bank.
 
-`/#/admin` — password-protected (env var `ADMIN_PASSWORD`).
+![Quizify Teacher Workspace](docs/screenshots/teacher-workspace.png)
 
-- Attempts table: student, exam, score, attempt #, date, duration, tab
-  switches; filter by exam/student; click a row for detail (wrong answers,
-  lesson time/scroll/quick-check, switch timestamps).
-- Exams: create / edit / delete. Editing is JSON paste — the editor pre-fills
-  a template for new exams and validates on save.
+### Student Classroom & Test Runner
+Students view assigned tests, saved progress bars, past results, and class leaderboards inside their private classroom portal, then enter a distraction-free test view with live activity tracking and optional per-batch timers.
 
-## Adding a new exam (no code changes)
+| Student Classroom Portal | Distraction-Free Test Runner |
+|---|---|
+| ![Quizify Student Classroom](docs/screenshots/student-dashboard.png) | ![Quizify Test Runner](docs/screenshots/test-runner.png) |
 
-Option A — admin UI: Teacher → "+ New exam (JSON)" → edit → Save. Live instantly.
-Option B — repo seed: add `seed/<id>.json`, redeploy. Good for permanent exams.
+---
 
-### Exam JSON format
+## Key Features
 
-```json
-{
-  "id": "grade5-maths-fractions",
-  "title": "Grade 5 Maths — Fractions",
-  "subject": "Maths",
-  "grade": 5,
-  "description": "Shown on the home page.",
-  "settings": { "feedback": "end", "tabSwitchLimit": 3, "requireLessons": true },
-  "topics": [
-    {
-      "id": "adding-fractions",
-      "title": "Adding Fractions",
-      "lang": "en",
-      "lesson": "<p>HTML lesson: rule + <b>examples</b>, lists/tables OK.</p>",
-      "quickCheck": [
-        { "prompt": "…?", "options": ["A","B","C","D"], "correctIndex": 0, "explanation": "One line." },
-        { "prompt": "…?", "options": ["A","B","C","D"], "correctIndex": 1, "explanation": "One line." }
-      ],
-      "questions": [
-        { "prompt": "…?", "options": ["A","B","C","D"], "correctIndex": 2, "explanation": "One line." }
-      ]
-    }
-  ]
-}
-```
+### Multi-Teacher Isolation & Classrooms
+- **Independent Teacher Accounts:** Teachers sign up, log in, reset passwords, and manage their profile (`#/teacher`) backed by Supabase Auth & PostgreSQL Row-Level Security (RLS).
+- **Private Classes & Invite Codes:** Each class gets a unique 6-character Class Code (`#/c/<CODE>`) with one-click invite links and code rotation.
+- **Zero-Email Student Access:** Teachers add students manually or in bulk (Name, optional Roll No, and teacher-assigned Password). Class rosters and leaderboards remain completely hidden until a student authenticates.
 
-- `settings.feedback`: `"instant"` = practice mode (answer + explanation after
-  each question); `"end"` = exam mode (review at the end).
-- `settings.tabSwitchLimit`: switches allowed before auto-submit (default 3).
-- `settings.requireLessons`: `false` skips straight to the test.
-- Urdu topics: set `"lang": "ur"` and wrap lesson HTML in
-  `<div dir="rtl" lang="ur">…</div>` (Nastaliq font loads automatically).
+### Concept-First Learning & Rich Question Types
+- **Concept Lessons & Quick Checks:** Sections can include formatted concept explanations (`English LTR` or `Urdu RTL` with `Noto Nastaliq Urdu` typography) and a 2-question Quick Concept Check before unlocking questions.
+- **Four Question Formats:**
+  - **Multiple Choice (MCQ)** — auto-graded server-side.
+  - **Fill in the Blanks** — inline text inputs checked per blank against accepted answers.
+  - **Short Answer** — text answers compared against accepted variants.
+  - **Long Answer / Creative Writing** — saved for teacher inline marking and written feedback.
+- **Question Bank:** Teachers can save and reuse questions tagged by subject and type across tests.
 
-## Secrets (names only — values live in Vercel env vars, never in code)
+### Reliable Progress Saving & Batch Timers
+- **Sectioned Quizzes & Batches:** Tests are split into sections and solved in batches (default 5 questions at once).
+- **Automatic Draft & Progress Persistence:** Option selections, blank inputs, short/writing drafts, and passed concept Quick Checks auto-save locally and sync to Supabase (`drafts_json` / `lessons_json`), so closing or reloading a tab never loses in-progress answers.
+- **Optional Batch Timers & Alarm:** Teachers can configure a countdown timer per question batch with an audible Web Audio warning alert in the final 10s / 30s and automatic locking when time expires.
 
-- `ADMIN_PASSWORD` — teacher dashboard password.
-- `BLOB_READ_WRITE_TOKEN` — created automatically when the Blob store is
-  connected to the Vercel project.
+### Integrity & Activity Monitoring
+- **Tab Switch, Focus & Close Detection:** Tracks tab switches, window blurs (`desktop`), tab/browser closes (`pagehide` + reopen recovery), 25-second active heartbeats, and offline queued events.
+- **Clear Student Notices & Teacher Timelines:** Students receive clear warning prompts for tab switches and tab/browser closes; teachers can inspect exact event timestamps and duration away per attempt.
+- **Configurable Auto-Submit:** Optional threshold to auto-submit a test if a student exceeds the allowed number of tab switches.
 
-## Run locally
+### Marking, Gamification & Image Work
+- **Inline Grading & Question Review:** Teachers review wrong answers, mark open-ended submissions, add written comments, and mark a test `graded_complete`. Students can inspect question-by-question feedback once graded.
+- **XP, Badges & Private Leaderboards:** Students earn XP and achievement badges, with optional class-scoped leaderboards (`All Time` / `This Week`).
+- **Optional Photo Attachments:** Questions can allow compressed image uploads (stored under `.data/attachments/` locally or Cloudflare R2 in production when `R2_*` credentials are configured, with automatic deletion after grading or via 15-day cleanup cron).
+
+---
+
+## Architecture & Project Structure
+
+- **Frontend:** Vanilla ES Modules & CSS in `public/` (`index.html`, `style.css`, `app.js`, `teacher.js`, `favicon.svg`) with hash routing, light/dark CSS theme tokens, Material Symbols, and Vercel Analytics.
+- **Backend:** Vercel Serverless Functions in `api/`:
+  - `api/auth.js` — Teacher registration, login, password reset, profile, legacy data import.
+  - `api/classes.js` — Private class CRUD, invite code rotation, student roster management, assignment toggles.
+  - `api/tests.js` — Test builder persistence, Question Bank CRUD, assignment linking.
+  - `api/attempts.js` — Live student progress monitoring, inline grading, completion & image cleanup triggers.
+  - `api/student.js` — Public class-code lookup, private student session login/logout, student dashboard, class leaderboard.
+  - `api/quiz.js` — Attempt lifecycle, server-side answer checking (`checkBatch` / `checkSingle`), draft/lesson syncing (`saveProgress`), activity logging/heartbeats (`trackEvent`), and results.
+  - `api/attachments.js` & `api/cron-cleanup.js` — Presigned attachment upload/view endpoints and daily 15-day incomplete attachment cleanup cron.
+- **Database:** Supabase PostgreSQL with RLS policies and `SECURITY DEFINER` RPC functions (`lib/supabase.js`).
+- **Sample Seed Tests:** JSON exam fixtures in `seed/` (e.g., Grade 4 English, Grade 4 Maths, Grade 5 Science, Grade 6 English, Grade 7 English & Urdu).
+
+---
+
+## Environment Variables
+
+Required in `.env.local` (for local development) and Vercel Project Settings:
+
+- `SUPABASE_URL` — Your Supabase project URL.
+- `SUPABASE_PUBLISHABLE_KEY` (or `SUPABASE_ANON_KEY`) — Supabase publishable/anon key.
+- `CRON_SECRET` — Bearer secret protecting `/api/cron-cleanup`.
+
+Optional (only if enabling Cloudflare R2 photo storage in production; disabled gracefully on Vercel when unset, and falls back to `.data/attachments/` on localhost):
+
+- `R2_ACCOUNT_ID`
+- `R2_BUCKET_NAME`
+- `R2_ACCESS_KEY_ID`
+- `R2_SECRET_ACCESS_KEY`
+
+---
+
+## Run Locally
 
 ```bash
-ADMIN_PASSWORD=choose-one node dev-server.mjs   # http://localhost:3000
+npm install
+npm run dev   # starts dev-server.mjs at http://localhost:3000
 ```
 
-Local attempts/exams are stored in `.data/` (git-ignored style; delete to reset).
+`dev-server.mjs` automatically loads `.env.local`, serves static assets from `public/`, and routes `/api/*` handlers locally.
 
-## Deploy / redeploy
+---
 
-Vercel project `quiz-platform` (Hobby/free). Deploy this folder with the
-Vercel CLI (`vercel deploy --prod`) or the Muse Vercel connector
-(`upload_file` each file, then `create_deployment`). Env vars and the Blob
-store persist across deployments.
+## Deploy
 
-## Free-tier limits (and what happens if exceeded)
+Configured via `vercel.json` (functions in `api/*.js` with daily cron `/api/cron-cleanup`):
 
-- Vercel Hobby: 100 GB bandwidth/month, serverless functions included.
-  A tutoring quiz uses a tiny fraction; if exceeded, the site pauses until
-  the next month — no charge, ever (Hobby cannot bill).
-- Vercel Blob free: ~1 GB storage. Each attempt is a few KB, so this holds
-  well over 100,000 attempts. If full, new attempts fail to save (students
-  see "Could not submit") until old attempts are deleted from the Blob store.
-- Honest limit: tab switching is **detected and logged**, not prevented —
-  no web page can stop a student switching apps on a phone. Lesson "reading"
-  is proxied by time-on-page, scroll-to-end, and passing the quick check.
+```bash
+vercel deploy --prod
+```

@@ -3,6 +3,7 @@ import { sbAnon, parseBody, readStudentToken } from '../lib/supabase.js';
 import { attachmentMode } from '../lib/attachments.js';
 
 export default async function handler(req, res) {
+  res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, private');
   try {
     const token = readStudentToken(req);
     if (!token) return res.status(401).json({ error: 'Student login required' });
@@ -68,6 +69,19 @@ export default async function handler(req, res) {
         p_section_index: Number(b.topicIndex ?? b.sectionIndex ?? 0),
         p_answers: Array.isArray(b.answers) ? b.answers : [],
         p_lessons: b.lessons ?? null,
+        p_duration_seconds: b.durationSeconds != null ? Math.round(Number(b.durationSeconds) || 0) : null,
+      });
+      if (error) return res.status(500).json({ error: error.message });
+      if (data?.error) return res.status(data.error === 'Unauthorized' ? 401 : 400).json({ error: data.error });
+      return res.status(200).json(data);
+    }
+
+    if (action === 'saveProgress') {
+      const { data, error } = await sb.rpc('student_save_progress', {
+        p_token: token,
+        p_attempt_id: b.attemptId,
+        p_lessons: b.lessons ?? null,
+        p_drafts: b.drafts ?? null,
         p_duration_seconds: b.durationSeconds != null ? Math.round(Number(b.durationSeconds) || 0) : null,
       });
       if (error) return res.status(500).json({ error: error.message });

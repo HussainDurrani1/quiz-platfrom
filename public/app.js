@@ -11,6 +11,7 @@ export async function api(path, opts = {}) {
   const { headers, ...rest } = opts;
   const res = await fetch(path, {
     credentials: 'same-origin',
+    cache: 'no-store',
     ...rest,
     headers: { 'content-type': 'application/json', ...(headers || {}) },
   });
@@ -44,6 +45,20 @@ const LS_RECENT_CLASSES = 'qp_recent_classes_v1';
 const LS_PENDING_LEGACY = 'qp_pending_legacy_slug';
 const LS_LOCAL_STATE_PREFIX = 'qp_mt_state:';
 const LS_OFFLINE_Q_PREFIX = 'qp_offline_ev:';
+const LS_DRAFTS_PREFIX = 'qp_mt_drafts:';
+
+function loadLocalDrafts(attemptId) {
+  try {
+    const raw = JSON.parse(localStorage.getItem(LS_DRAFTS_PREFIX + attemptId) || 'null');
+    return raw && typeof raw === 'object' ? raw : { answers: {}, lessons: null };
+  } catch { return { answers: {}, lessons: null }; }
+}
+function saveLocalDrafts(attemptId, payload) {
+  try { localStorage.setItem(LS_DRAFTS_PREFIX + attemptId, JSON.stringify(payload)); } catch { /* ignore */ }
+}
+function clearLocalDrafts(attemptId) {
+  try { localStorage.removeItem(LS_DRAFTS_PREFIX + attemptId); } catch { /* ignore */ }
+}
 
 function readRecentClasses() {
   try { return JSON.parse(localStorage.getItem(LS_RECENT_CLASSES) || '[]') || []; } catch { return []; }
@@ -380,12 +395,39 @@ async function flushOfflineQueue(attemptId) {
   }
 }
 
+let draftSyncTimer = null;
+function persistDraftsLocally() {
+  if (!S?.attemptId) return;
+  saveLocalDrafts(S.attemptId, { answers: S.drafts || {}, lessons: S.lessonState || null, updatedAt: Date.now() });
+}
+async function saveProgressNow() {
+  if (!S?.attemptId || S.status !== 'in_progress') return;
+  if (draftSyncTimer) { clearTimeout(draftSyncTimer); draftSyncTimer = null; }
+  persistDraftsLocally();
+  if (!navigator.onLine) return;
+  try {
+    await post('/api/quiz', {
+      action: 'saveProgress',
+      attemptId: S.attemptId,
+      lessons: buildLessonsPayload(),
+      drafts: S.drafts || {},
+      durationSeconds: getElapsedSeconds(),
+    });
+  } catch { /* offline or retry later */ }
+}
+function queueProgressSync() {
+  persistDraftsLocally();
+  if (draftSyncTimer) clearTimeout(draftSyncTimer);
+  draftSyncTimer = setTimeout(() => { saveProgressNow(); }, 1200);
+}
+
 function attachTracking() {
   if (trackingAttached || !S || S.status !== 'in_progress') return;
   trackingAttached = true;
 
   const isTouch = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
   let blurTimer = null;
+  let closingInProgress = false;
 
   const dispatchEvent = (payload) => {
     if (!navigator.onLine) {
@@ -396,24 +438,35 @@ function attachTracking() {
   };
 
   const recordLeave = (source) => {
-    if (!S || S.status !== 'in_progress' || S.pendingAway) return;
+    if (closingInProgress || !S || S.status !== 'in_progress' || S.pendingAway) return;
     const nowIso = new Date().toISOString();
     const id = makeEventId();
     const sectionTitle = currentSectionLabel();
     const ev = { id, at: nowIso, type: source === 'window_blur' ? 'window_blur' : 'tab_switch', sectionTitle, source };
     S.pendingAway = { id, ts: Date.now(), sectionTitle, at: nowIso };
     S.tabSwitchCount = (S.tabSwitchCount || 0) + 1;
-    saveLocalAttemptMeta(S.attemptId, { pendingAway: S.pendingAway, closedCleanly: false, hasVisited: true });
+    saveLocalAttemptMeta(S.attemptId, {
+      ...(loadLocalAttemptMeta(S.attemptId) || {}),
+      pendingAway: S.pendingAway,
+      closedCleanly: false,
+      hasVisited: true,
+      lastSection: sectionTitle,
+    });
     dispatchEvent({ action: 'trackEvent', attemptId: S.attemptId, event: ev, durationSeconds: getElapsedSeconds() });
   };
 
   const recordReturn = () => {
     if (blurTimer) { clearTimeout(blurTimer); blurTimer = null; }
-    if (!S || S.status !== 'in_progress' || !S.pendingAway) return;
+    if (closingInProgress || !S || S.status !== 'in_progress' || !S.pendingAway) return;
     const away = S.pendingAway;
     S.pendingAway = null;
     const awaySeconds = Math.max(1, Math.round((Date.now() - away.ts) / 1000));
-    saveLocalAttemptMeta(S.attemptId, { pendingAway: null, closedCleanly: false, hasVisited: true });
+    saveLocalAttemptMeta(S.attemptId, {
+      ...(loadLocalAttemptMeta(S.attemptId) || {}),
+      pendingAway: null,
+      closedCleanly: false,
+      hasVisited: true,
+    });
     dispatchEvent({ action: 'trackEvent', attemptId: S.attemptId, type: 'return', eventId: away.id, awaySeconds, durationSeconds: getElapsedSeconds() });
 
     updateLiveTrackingBanner();
@@ -428,12 +481,16 @@ function attachTracking() {
   };
 
   const onVis = () => {
+    if (closingInProgress) return;
     if (document.visibilityState === 'hidden') recordLeave('visibility');
     else if (document.visibilityState === 'visible') recordReturn();
   };
   const onPageHide = () => {
-    if (!S || S.status !== 'in_progress') return;
+    if (closingInProgress || !S || S.status !== 'in_progress') return;
+    closingInProgress = true;
+    if (blurTimer) { clearTimeout(blurTimer); blurTimer = null; }
     syncClock();
+    persistDraftsLocally();
     const nowIso = new Date().toISOString();
     let replaceEventId = null;
     let closeId = makeEventId();
@@ -444,27 +501,59 @@ function attachTracking() {
     }
     S.pendingAway = null;
     S.siteCloseCount = (S.siteCloseCount || 0) + 1;
-    saveLocalAttemptMeta(S.attemptId, { pendingAway: null, closedCleanly: true, hasVisited: true });
+    const secLabel = currentSectionLabel();
+    saveLocalAttemptMeta(S.attemptId, {
+      pendingAway: null,
+      closedCleanly: true,
+      closedPendingAck: true,
+      hasVisited: true,
+      lastCloseId: closeId,
+      lastClosedAt: nowIso,
+      lastSection: secLabel,
+    });
+    if (navigator.onLine) {
+      sendBeaconActivity({
+        action: 'saveProgress',
+        attemptId: S.attemptId,
+        lessons: buildLessonsPayload(),
+        drafts: S.drafts || {},
+        durationSeconds: getElapsedSeconds(),
+      });
+    }
     dispatchEvent({
       action: 'trackEvent',
       attemptId: S.attemptId,
       replaceEventId,
-      event: { id: closeId, at: nowIso, type: 'site_close', source: 'pagehide', sectionTitle: currentSectionLabel() },
+      event: { id: closeId, at: nowIso, type: 'site_close', source: 'pagehide', sectionTitle: secLabel },
       durationSeconds: getElapsedSeconds(),
     });
   };
+  const onPageShow = () => {
+    if (!closingInProgress || !S || S.status !== 'in_progress') return;
+    closingInProgress = false;
+    S.pendingAway = null;
+    saveLocalAttemptMeta(S.attemptId, {
+      pendingAway: null,
+      closedCleanly: false,
+      closedPendingAck: false,
+      hasVisited: true,
+    });
+    updateLiveTrackingBanner();
+    showCloseWarning(S.siteCloseCount, Object.keys(S.drafts || {}).length > 0 || Object.values(S.sections || {}).some((x) => Object.keys(x.checked).length > 0));
+  };
   const onBlur = () => {
-    if (isTouch) return;
+    if (isTouch || closingInProgress) return;
     if (blurTimer) clearTimeout(blurTimer);
     blurTimer = setTimeout(() => {
-      if (!document.hasFocus() && document.visibilityState === 'visible') recordLeave('window_blur');
+      if (!closingInProgress && !document.hasFocus() && document.visibilityState === 'visible') recordLeave('window_blur');
     }, 240);
   };
-  const onFocus = () => { if (!isTouch) recordReturn(); };
-  const onOnline = () => { if (S?.attemptId) flushOfflineQueue(S.attemptId); };
+  const onFocus = () => { if (!isTouch && !closingInProgress) recordReturn(); };
+  const onOnline = () => { if (S?.attemptId) { flushOfflineQueue(S.attemptId); saveProgressNow(); } };
 
   document.addEventListener('visibilitychange', onVis);
   window.addEventListener('pagehide', onPageHide);
+  window.addEventListener('pageshow', onPageShow);
   window.addEventListener('blur', onBlur);
   window.addEventListener('focus', onFocus);
   window.addEventListener('online', onOnline);
@@ -477,9 +566,11 @@ function attachTracking() {
 
   S._detach = () => {
     if (blurTimer) clearTimeout(blurTimer);
+    if (draftSyncTimer) { clearTimeout(draftSyncTimer); draftSyncTimer = null; }
     stopHeartbeat();
     document.removeEventListener('visibilitychange', onVis);
     window.removeEventListener('pagehide', onPageHide);
+    window.removeEventListener('pageshow', onPageShow);
     window.removeEventListener('blur', onBlur);
     window.removeEventListener('focus', onFocus);
     window.removeEventListener('online', onOnline);
@@ -516,6 +607,21 @@ function showSwitchWarning(limit, awaySeconds) {
     </div>`;
   document.body.appendChild(m);
   m.querySelector('#warnOkBtn').onclick = () => m.remove();
+}
+
+function showCloseWarning(closeCount, hasSavedWork = false) {
+  document.querySelectorAll('.modal.close-modal').forEach((m) => m.remove());
+  const m = document.createElement('div');
+  m.className = 'modal close-modal';
+  m.innerHTML = `
+    <div class="card">
+      <h2 style="margin-top:0">🚪 Tab / Browser Close Recorded (${closeCount || 1})</h2>
+      <p>Closing and reopening the test tab or browser window is logged for your teacher.</p>
+      ${hasSavedWork ? '<div class="feedback ok" style="margin:0 0 12px">✓ Your saved answers and concept progress have been restored.</div>' : ''}
+      <button class="btn" id="closeWarnOkBtn">Continue Test</button>
+    </div>`;
+  document.body.appendChild(m);
+  m.querySelector('#closeWarnOkBtn').onclick = () => m.remove();
 }
 
 // ---------- Entry, Class Code Discovery & Student Login ----------
@@ -845,7 +951,7 @@ function renderClassDashboard(dash, activeSideTab = 'tests') {
                     ${a.due_at ? `<span>📅 Due ${esc(fmtDateTime(a.due_at))}</span>` : ''}
                   </div>
                   ${isProg ? `
-                    <div class="progress-text">In progress: ${la.answered_count}/${la.total_questions} answered</div>
+                    <div class="progress-text">In progress: ${la.answered_count}/${la.total_questions} answered${(la.tab_switch_count || la.site_close_count) ? ` · 👀 ${la.tab_switch_count || 0} tabs · 🚪 ${la.site_close_count || 0} closes` : ''}</div>
                     <div class="progress-bar"><div class="progress-fill" style="width:${Math.round((la.answered_count / Math.max(1, la.total_questions)) * 100)}%"></div></div>
                   ` : la?.status === 'completed' ? `
                     <div class="small muted" style="margin-bottom:8px">Last attempt: <b>${la.score}/${la.total_marks}</b> (${la.percent}%)${la.pending_review_count ? ` · ⏳ ${la.pending_review_count} awaiting teacher` : ''}</div>
@@ -972,12 +1078,21 @@ async function viewTestRunner(assignmentId) {
     att = { ...started.attempt, answers: [], attachments: [], lessons: [], perTopic: [], activityLogs: [] };
   }
 
+  const localDraftBundle = loadLocalDrafts(att.id);
   const sections = {};
   const lessonState = {};
   (exam.topics || []).forEach((t, ti) => {
     sections[ti] = { checked: {}, attachments: {} };
-    const existingL = (att.lessons || []).find((l) => l.topicIndex === ti || l.topicId === t.id);
-    lessonState[ti] = existingL || { topicIndex: ti, topicId: t.id, title: t.title, seconds: 0, scrolledToEnd: false, quickCheckPassed: !(t.quickCheck?.length) };
+    const serverL = (att.lessons || []).find((l) => l.topicIndex === ti || l.topicId === t.id);
+    const localL = localDraftBundle.lessons?.[ti];
+    const baseL = { topicIndex: ti, topicId: t.id, title: t.title, seconds: 0, scrolledToEnd: false, quickCheckPassed: !(t.quickCheck?.length) };
+    lessonState[ti] = {
+      ...baseL,
+      ...(serverL || {}),
+      ...(localL || {}),
+      quickCheckPassed: Boolean(serverL?.quickCheckPassed || localL?.quickCheckPassed || !(t.quickCheck?.length)),
+      scrolledToEnd: Boolean(serverL?.scrolledToEnd || localL?.scrolledToEnd),
+    };
   });
   (att.answers || []).forEach((a) => {
     if (sections[a.topicIndex]) sections[a.topicIndex].checked[a.questionIndex] = a;
@@ -987,6 +1102,12 @@ async function viewTestRunner(assignmentId) {
       sections[ia.sectionIndex].attachments[ia.questionIndex] = ia;
     }
   });
+
+  const mergedDrafts = { ...(att.drafts && typeof att.drafts === 'object' ? att.drafts : {}), ...(localDraftBundle.answers || {}) };
+  for (const key of Object.keys(mergedDrafts)) {
+    const [tiStr, qiStr] = key.split(':');
+    if (sections[Number(tiStr)]?.checked[Number(qiStr)]) delete mergedDrafts[key];
+  }
 
   const localMeta = loadLocalAttemptMeta(att.id);
   S = {
@@ -1005,23 +1126,45 @@ async function viewTestRunner(assignmentId) {
     pendingAway: null,
     sections,
     lessonState,
+    drafts: mergedDrafts,
     activeView: 'hub',
     activeTopicIndex: null,
   };
 
-  // Detect OS-killed / reopened tab
+  // Detect tab/browser close & reopen reliably (handles both fast close & OS kill)
   const aliveKey = 'qp_alive_' + S.attemptId;
-  if (!sessionStorage.getItem(aliveKey) && localMeta?.hasVisited && !localMeta?.closedCleanly) {
-    const closeEv = { id: makeEventId(), at: new Date().toISOString(), type: 'site_close', source: localMeta.pendingAway ? 'reopen_after_kill' : 'reopen', sectionTitle: localMeta.pendingAway?.sectionTitle || 'Resumed' };
-    S.siteCloseCount += 1;
-    post('/api/quiz', { action: 'trackEvent', attemptId: S.attemptId, replaceEventId: localMeta.pendingAway?.id || null, event: closeEv }).catch(() => pushOfflineEvent(S.attemptId, closeEv));
+  let reopenedAfterClose = false;
+  if (!sessionStorage.getItem(aliveKey) && localMeta?.hasVisited) {
+    const alreadyInDb = Boolean(localMeta.lastCloseId && (att.activityLogs || []).some((l) => l.id === localMeta.lastCloseId));
+    if (!alreadyInDb) {
+      const closeEv = {
+        id: localMeta.lastCloseId || makeEventId(),
+        at: localMeta.lastClosedAt || new Date().toISOString(),
+        type: 'site_close',
+        source: localMeta.closedCleanly ? 'pagehide_recovered' : 'reopen_after_kill',
+        sectionTitle: localMeta.lastSection || localMeta.pendingAway?.sectionTitle || 'Resumed',
+      };
+      S.siteCloseCount += 1;
+      post('/api/quiz', {
+        action: 'trackEvent',
+        attemptId: S.attemptId,
+        replaceEventId: localMeta.pendingAway?.id || null,
+        event: closeEv,
+      }).catch(() => pushOfflineEvent(S.attemptId, closeEv));
+    }
+    reopenedAfterClose = Boolean(localMeta.closedPendingAck || !alreadyInDb || !localMeta.closedCleanly);
   }
   sessionStorage.setItem(aliveKey, '1');
-  saveLocalAttemptMeta(S.attemptId, { pendingAway: null, closedCleanly: false, hasVisited: true });
+  saveLocalAttemptMeta(S.attemptId, { pendingAway: null, closedCleanly: false, closedPendingAck: false, hasVisited: true });
+  persistDraftsLocally();
   flushOfflineQueue(S.attemptId);
 
   attachTracking();
   renderHub();
+  if (reopenedAfterClose) {
+    const hasRestoredWork = (att.answers || []).length > 0 || Object.keys(S.drafts).length > 0;
+    showCloseWarning(S.siteCloseCount, hasRestoredWork);
+  }
 }
 
 function isLessonDone(ti) {
@@ -1155,7 +1298,7 @@ function showSectionLesson(ti) {
     </div>`;
 
   updateLiveTrackingBanner();
-  document.getElementById('backHubBtn').onclick = renderHub;
+  document.getElementById('backHubBtn').onclick = () => { saveProgressNow(); renderHub(); };
 
   app.querySelectorAll('[data-qc-o]').forEach((btn) => {
     btn.onclick = () => {
@@ -1183,6 +1326,7 @@ function showSectionLesson(ti) {
     if (allPassed) {
       lState.quickCheckPassed = true;
       lState.scrolledToEnd = true;
+      saveProgressNow();
     }
   });
 
@@ -1193,6 +1337,7 @@ function showSectionLesson(ti) {
     }
     lState.quickCheckPassed = true;
     lState.scrolledToEnd = true;
+    saveProgressNow();
     const allFirst = S.exam.settings?.conceptFlow === 'all-first';
     if (allFirst) {
       const nextUnfinished = S.exam.topics.findIndex((_, idx) => idx > ti && !isLessonDone(idx));
@@ -1230,6 +1375,11 @@ function showSectionBatch(ti) {
     for (let qi = cursor; qi < Math.min(qs.length, cursor + batchSize); qi++) batchIndices.push(qi);
     const hasUnchecked = batchIndices.some((qi) => !sec.checked[qi]);
     const localInputs = {};
+    for (const qi of batchIndices) {
+      if (!sec.checked[qi] && S.drafts?.[`${ti}:${qi}`]) {
+        localInputs[qi] = structuredClone(S.drafts[`${ti}:${qi}`]);
+      }
+    }
     const qStartTs = Date.now();
     const deadlineStorageKey = `qp_bt_${S.attemptId}_${ti}_${cursor}`;
     const wasTimedOut = Boolean(S.timedOutBatches[`${ti}:${cursor}`]);
@@ -1263,6 +1413,7 @@ function showSectionBatch(ti) {
       ${batchIndices.map((qi) => {
         const q = qs[qi];
         const prev = sec.checked[qi];
+        const draft = !prev ? localInputs[qi] : null;
         const att = sec.attachments[qi];
         const qt = q.type || 'mcq';
         let bodyHtml = '';
@@ -1270,13 +1421,13 @@ function showSectionBatch(ti) {
         if (qt === 'blanks') {
           let bi = 0;
           bodyHtml = `<div class="blank-sentence">${esc(q.prompt).replace(/___+/g, () => {
-            const val = prev?.blanks?.[bi] || '';
+            const val = prev ? (prev.blanks?.[bi] || '') : (draft?.blanks?.[bi] || '');
             const cls = prev?.blankResults ? (prev.blankResults[bi] ? 'correct' : 'wrong') : '';
             const idx = bi++;
             return `<input type="text" class="blank-inline ${cls}" data-qb="${qi}:${idx}" value="${esc(val)}" ${prev ? 'disabled' : ''} placeholder="blank ${idx + 1}">`;
           })}</div>`;
         } else if (qt === 'writing') {
-          const val = prev?.text || '';
+          const val = prev ? (prev.text || '') : (draft?.text || '');
           const wc = val.trim() ? val.trim().split(/\s+/).length : 0;
           bodyHtml = `
             <p class="q-prompt">${esc(q.prompt)}</p>
@@ -1285,7 +1436,7 @@ function showSectionBatch(ti) {
         } else if (qt === 'short') {
           bodyHtml = `
             <p class="q-prompt">${esc(q.prompt)}</p>
-            <input type="text" data-qs="${qi}" value="${esc(prev?.text || '')}" ${prev ? 'disabled' : ''} placeholder="Type your short answer...">`;
+            <input type="text" data-qs="${qi}" value="${esc(prev ? (prev.text || '') : (draft?.text || ''))}" ${prev ? 'disabled' : ''} placeholder="Type your short answer...">`;
         } else {
           bodyHtml = `
             <p class="q-prompt">${esc(q.prompt)}</p>
@@ -1295,6 +1446,8 @@ function showSectionBatch(ti) {
                 if (prev.correctIndex != null && oi === prev.correctIndex) cls = 'correct';
                 else if (oi === prev.choice && prev.correct === false) cls = 'wrong';
                 else if (oi === prev.choice) cls = 'picked';
+              } else if (draft?.choice === oi) {
+                cls = 'picked';
               }
               return `<button type="button" class="opt ${cls}" data-qo="${qi}:${oi}" ${prev ? 'disabled' : ''}><span class="opt-key">${String.fromCharCode(65 + oi)}</span><span>${esc(o)}</span></button>`;
             }).join('')}`;
@@ -1337,6 +1490,7 @@ function showSectionBatch(ti) {
         <div class="row">
           ${cursor > 0 && !(batchTimerSec > 0 && hasUnchecked) ? '<button class="btn ghost" id="prevBatchBtn">← Previous</button>' : ''}
           ${hasUnchecked ? '<button class="btn lg" id="checkBatchBtn">Check &amp; Save Questions ✓</button>' : ''}
+          ${hasUnchecked ? '<button type="button" class="btn sm ghost" id="saveDraftBtn">💾 Save Draft</button>' : ''}
         </div>
         ${cursor + batchSize < qs.length
           ? `<button class="btn secondary" id="nextBatchBtn" ${batchTimerSec > 0 && hasUnchecked ? 'disabled title="Complete or wait for timer on current set first"' : ''}>Next Questions →</button>`
@@ -1346,7 +1500,7 @@ function showSectionBatch(ti) {
     updateLiveTrackingBanner();
     hydrateAttachmentSlots(app, fetchStudentAttachment);
 
-    document.getElementById('secBackHub').onclick = renderHub;
+    document.getElementById('secBackHub').onclick = () => { saveProgressNow(); renderHub(); };
     document.getElementById('peekConceptBtn')?.addEventListener('click', () => {
       const m = document.createElement('div');
       m.className = 'modal';
@@ -1359,17 +1513,55 @@ function showSectionBatch(ti) {
       b.onclick = () => {
         const [qi, oi] = b.dataset.qo.split(':').map(Number);
         localInputs[qi] = { choice: oi };
+        if (!S.drafts) S.drafts = {};
+        S.drafts[`${ti}:${qi}`] = { choice: oi };
+        queueProgressSync();
         app.querySelectorAll(`[data-qo^="${qi}:"]`).forEach((x) => x.classList.toggle('picked', x === b));
+      };
+    });
+
+    app.querySelectorAll('[data-qb]').forEach((inp) => {
+      inp.oninput = () => {
+        const [qi] = inp.dataset.qb.split(':').map(Number);
+        const vals = [...app.querySelectorAll(`[data-qb^="${qi}:"]`)].map((el) => el.value);
+        localInputs[qi] = { blanks: vals };
+        if (!S.drafts) S.drafts = {};
+        S.drafts[`${ti}:${qi}`] = { blanks: vals };
+        queueProgressSync();
+      };
+    });
+
+    app.querySelectorAll('[data-qs]').forEach((inp) => {
+      inp.oninput = () => {
+        const qi = Number(inp.dataset.qs);
+        localInputs[qi] = { text: inp.value };
+        if (!S.drafts) S.drafts = {};
+        S.drafts[`${ti}:${qi}`] = { text: inp.value };
+        queueProgressSync();
       };
     });
 
     app.querySelectorAll('[data-qw]').forEach((ta) => {
       ta.oninput = () => {
         const qi = Number(ta.dataset.qw);
+        localInputs[qi] = { text: ta.value };
+        if (!S.drafts) S.drafts = {};
+        S.drafts[`${ti}:${qi}`] = { text: ta.value };
+        queueProgressSync();
         const wc = ta.value.trim() ? ta.value.trim().split(/\s+/).length : 0;
         const wcEl = document.getElementById('wc_' + qi);
         if (wcEl) wcEl.textContent = `${wc} word(s)`;
       };
+    });
+
+    document.getElementById('saveDraftBtn')?.addEventListener('click', async () => {
+      const btn = document.getElementById('saveDraftBtn');
+      if (btn) { btn.disabled = true; btn.textContent = 'Saving…'; }
+      await saveProgressNow();
+      if (btn) {
+        btn.textContent = '✓ Draft Saved';
+        setTimeout(() => { if (document.body.contains(btn)) { btn.disabled = false; btn.textContent = '💾 Save Draft'; } }, 1800);
+      }
     });
 
     // Immediate compressed photo upload on capture/file pick
@@ -1452,7 +1644,11 @@ function showSectionBatch(ti) {
           durationSeconds: getElapsedSeconds(),
         });
         S.lastCheckedAt = res.lastCheckedAt;
-        for (const r of (res.results || [])) sec.checked[r.questionIndex] = r;
+        for (const r of (res.results || [])) {
+          sec.checked[r.questionIndex] = r;
+          if (S.drafts) delete S.drafts[`${ti}:${r.questionIndex}`];
+        }
+        saveProgressNow();
         try { localStorage.removeItem(deadlineStorageKey); } catch { /* ignore */ }
         if (forcedByTimer) {
           S.timedOutBatches[`${ti}:${cursor}`] = true;
@@ -1542,6 +1738,7 @@ async function finishExam(autoSubmitted = false, autoSubmitReason = null) {
     S.status = 'completed';
     sessionStorage.removeItem('qp_alive_' + S.attemptId);
     localStorage.removeItem(LS_LOCAL_STATE_PREFIX + S.attemptId);
+    clearLocalDrafts(S.attemptId);
     renderAttemptReport(res.attempt);
   } catch (e) {
     app.innerHTML = `<div class="card"><h2>Could not submit</h2><p class="muted">${esc(e.message)}</p><button class="btn" onclick="location.reload()">Retry</button></div>`;

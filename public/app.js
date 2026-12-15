@@ -80,7 +80,147 @@ function popOfflineEvents(attemptId) {
 
 let currentStudentCtx = null; // { student, class }
 
+export function setWideLayout(isWide) {
+  app?.classList.toggle('wide', Boolean(isWide));
+}
+
+export function renderMinimalLoader(title = 'Quizify', subtitle = 'Loading your private classroom…', foot = 'Private Classroom Assessment Platform') {
+  return `
+    <div class="qz-loader-min" role="status" aria-live="polite">
+      <img src="/favicon.svg" alt="Quizify" class="qz-loader-logo" width="60" height="60">
+      <h1 class="qz-loader-title">${esc(title)}</h1>
+      <p class="qz-loader-sub">${esc(subtitle)}</p>
+      <div class="qz-loader-bar"><div class="qz-loader-bar-fill is-indeterminate"></div></div>
+      ${foot ? `<p class="qz-loader-foot">${esc(foot)}</p>` : ''}
+    </div>`;
+}
+
+export function renderProgressLoader({
+  title = 'Opening your workspace',
+  subtitle = 'Private Classroom Assessment',
+  label = 'Loading…',
+  percent = 65,
+  steps = [],
+} = {}) {
+  const pct = Math.max(5, Math.min(100, Number(percent) || 65));
+  return `
+    <div class="qz-loader-card" role="status" aria-live="polite">
+      <div class="qz-loader-card-head">
+        <img src="/favicon.svg" alt="Quizify" width="44" height="44">
+        <div>
+          <h2 style="margin:0;font-size:22px">${esc(title)}</h2>
+          <p class="muted small" style="margin:2px 0 0">${esc(subtitle)}</p>
+        </div>
+      </div>
+      <div class="qz-progress-meta">
+        <span style="font-weight:700">${esc(label)}</span>
+        <span class="muted" style="font-variant-numeric:tabular-nums;font-weight:700">${pct}%</span>
+      </div>
+      <div class="qz-progress-track"><div style="width:${pct}%"></div></div>
+      ${steps.length ? `
+        <ul class="qz-step-list">
+          ${steps.map((st) => {
+            const state = st.state || 'pending';
+            const icon = state === 'done' ? 'check_circle' : state === 'active' ? 'progress_activity' : 'radio_button_unchecked';
+            const cls = state === 'done' ? 'is-done' : state === 'active' ? 'is-active' : 'is-pending';
+            const spin = state === 'active' ? ' qz-spin' : '';
+            return `<li class="qz-step-row ${cls}"><span class="material-symbols-outlined${spin}" style="font-size:19px" aria-hidden="true">${icon}</span><span>${esc(st.text)}</span></li>`;
+          }).join('')}
+        </ul>` : ''}
+    </div>`;
+}
+
+export function renderSidebarSkeleton({
+  kicker = 'Workspace',
+  sidebarTitle = 'Quizify',
+  sidebarSub = 'Loading…',
+  navItems = [],
+  activeKey = '',
+  headline = 'Loading workspace…',
+  subline = 'Fetching the latest data for your classroom.',
+  showKpis = true,
+  kpiCount = 4,
+  cardRows = 4,
+} = {}) {
+  const kpisHtml = showKpis ? `
+    <div class="kpi-grid" style="margin-top:0">
+      ${Array.from({ length: kpiCount }).map(() => `
+        <div class="skel-kpi">
+          <div class="between" style="margin-bottom:12px">
+            <span class="skel skel-line" style="width:46%"></span>
+            <span class="skel" style="width:24px;height:24px;border-radius:7px"></span>
+          </div>
+          <span class="skel" style="width:36%;height:26px;margin-bottom:8px"></span>
+          <span class="skel skel-line" style="width:65%;height:11px"></span>
+        </div>`).join('')}
+    </div>` : '';
+
+  const rowsHtml = Array.from({ length: cardRows }).map((_, i) => `
+    <div class="skel-table-row">
+      <div style="flex:1;min-width:140px">
+        <span class="skel skel-line" style="width:${60 + ((i * 11) % 30)}%;margin-bottom:6px"></span>
+        <span class="skel skel-line" style="width:42%;height:11px"></span>
+      </div>
+      <span class="skel skel-pill"></span>
+      <span class="skel skel-line" style="width:74px"></span>
+    </div>`).join('');
+
+  return `
+    <div class="qz-topline" aria-hidden="true"><div class="qz-topline-fill"></div></div>
+    <div class="app-shell" role="status" aria-live="polite">
+      <aside class="app-sidebar">
+        <div class="app-sidebar-head">
+          <div class="app-sidebar-kicker">${esc(kicker)}</div>
+          <div class="app-sidebar-title">${esc(sidebarTitle)}</div>
+          <div class="app-sidebar-sub">${esc(sidebarSub)}</div>
+        </div>
+        <div class="app-sidebar-nav">
+          ${navItems.map((it) => `
+            <div class="app-sidebar-link ${it.key === activeKey ? 'active' : ''}" style="cursor:default">
+              <span class="app-sidebar-link-main">
+                <span class="material-symbols-outlined" aria-hidden="true">${esc(it.icon || 'circle')}</span>
+                <span>${esc(it.label)}</span>
+              </span>
+            </div>`).join('')}
+        </div>
+      </aside>
+      <div class="app-main">
+        <div style="margin-bottom:16px">
+          <h1 style="margin:0 0 4px">${esc(headline)}</h1>
+          <p class="muted small" style="margin:0">${esc(subline)}</p>
+        </div>
+        ${kpisHtml}
+        <div class="card">
+          <div class="between" style="margin-bottom:12px">
+            <span class="skel skel-title"></span>
+            <span class="skel skel-pill"></span>
+          </div>
+          ${rowsHtml}
+        </div>
+      </div>
+    </div>`;
+}
+
+export function renderInlineSkeletonCard(message = 'Loading…', rows = 3) {
+  return `
+    <div class="card" style="margin-top:14px" role="status" aria-live="polite">
+      <div class="between" style="margin-bottom:10px">
+        <span class="muted small" style="font-weight:700">${esc(message)}</span>
+        <span class="skel skel-pill" style="width:72px"></span>
+      </div>
+      ${Array.from({ length: rows }).map((_, i) => `
+        <div class="skel-table-row">
+          <div style="flex:1">
+            <span class="skel skel-line" style="width:${54 + ((i * 17) % 35)}%;margin-bottom:6px"></span>
+            <span class="skel skel-line" style="width:36%;height:11px"></span>
+          </div>
+          <span class="skel skel-pill" style="width:84px"></span>
+        </div>`).join('')}
+    </div>`;
+}
+
 export function updateNavBar(routeHash = location.hash || '#/') {
+  setWideLayout(false);
   const isTeacher = routeHash.startsWith('#/teacher') || routeHash.startsWith('#/admin');
   const isBoard = routeHash.startsWith('#/leaderboard');
   document.getElementById('navStudent')?.classList.toggle('active', !isTeacher && !isBoard);
@@ -382,7 +522,7 @@ function showSwitchWarning(limit, awaySeconds) {
 async function viewHome() {
   stopLessonTimer(); stopExamTimer(); detachTracking();
   updateNavBar('#/');
-  app.innerHTML = '<div class="card muted">Loading…</div>';
+  app.innerHTML = renderMinimalLoader('Quizify', 'Checking your private class session…');
   try {
     const dash = await api('/api/student?action=dashboard');
     currentStudentCtx = { student: dash.student, class: dash.class };
@@ -583,7 +723,7 @@ async function handlePendingLegacyRedirect() {
 async function viewClassLogin(code) {
   stopLessonTimer(); stopExamTimer(); detachTracking();
   updateNavBar('#/c/' + code);
-  app.innerHTML = '<div class="card muted">Checking class code…</div>';
+  app.innerHTML = renderMinimalLoader('Checking Class Code…', `Looking up ${code.toUpperCase()} in private classrooms`);
   let cls;
   try {
     cls = (await api(`/api/student?action=lookup&code=${encodeURIComponent(code)}`)).class;
@@ -637,109 +777,183 @@ async function viewClassLogin(code) {
   document.getElementById('stuPass').onkeydown = (ev) => { if (ev.key === 'Enter') submit(); };
 }
 
-async function viewClassDashboard() {
+async function viewClassDashboard(initialTab = 'tests') {
   stopLessonTimer(); stopExamTimer(); detachTracking();
   updateNavBar('#/class');
-  app.innerHTML = '<div class="card muted">Loading your class dashboard…</div>';
+  setWideLayout(true);
+  app.innerHTML = renderSidebarSkeleton({
+    kicker: 'Student Portal',
+    sidebarTitle: currentStudentCtx?.class?.name || 'Your Classroom',
+    sidebarSub: currentStudentCtx?.student?.name ? `Student: ${currentStudentCtx.student.name}` : 'Private Classroom',
+    navItems: [
+      { key: 'tests', icon: 'assignment', label: 'Assigned Tests' },
+      { key: 'results', icon: 'fact_check', label: 'My Results' },
+      { key: 'leaderboard', icon: 'emoji_events', label: 'Class Leaderboard' },
+    ],
+    activeKey: initialTab,
+    headline: 'Loading your classroom…',
+    subline: 'Fetching assigned tests, saved progress, and latest teacher marks.',
+    showKpis: false,
+    cardRows: 4,
+  });
   try {
     const dash = await api('/api/student?action=dashboard');
     currentStudentCtx = { student: dash.student, class: dash.class };
     updateNavBar('#/class');
-    renderClassDashboard(dash);
+    renderClassDashboard(dash, initialTab);
   } catch {
     currentStudentCtx = null;
     location.hash = '#/';
   }
 }
 
-function renderClassDashboard(dash) {
+function renderClassDashboard(dash, activeSideTab = 'tests') {
+  setWideLayout(true);
   const cls = dash.class;
   const stu = dash.student;
   const assigns = dash.assignments || [];
   const results = (dash.recent_attempts || []).filter((r) => r.status === 'completed');
 
-  app.innerHTML = `
-    <div class="class-banner">
-      <div class="between" style="flex-wrap:wrap;gap:10px">
-        <div>
-          <div class="chips" style="margin:0 0 6px">
-            <span class="code-pill">${esc(cls.class_code)}</span>
-            <span class="chip">👤 ${esc(stu.name)}${stu.roll_no ? ` (${esc(stu.roll_no)})` : ''}</span>
-          </div>
-          <h1 style="margin:0">${esc(cls.name)}</h1>
-          <p class="muted small" style="margin:4px 0 0">Teacher: <b>${esc(cls.teacher_name)}</b></p>
-        </div>
-        <div class="row">
-          ${cls.show_leaderboard ? '<a class="btn secondary sm" href="#/leaderboard">🏆 Class Leaderboard</a>' : ''}
-          <button class="btn sm ghost" id="stuLogoutBtn">Switch Class / Log out</button>
-        </div>
+  const draw = (tab = activeSideTab) => {
+    const testsHtml = `
+      <div class="between" style="margin-bottom:12px">
+        <h2 style="margin:0">Assigned Tests (${assigns.length})</h2>
+        ${assigns.some((a) => a.latest_attempt?.status === 'in_progress') ? '<span class="chip warn">● Unfinished test saved on device</span>' : ''}
       </div>
-    </div>
-
-    <h2>Assigned Tests (${assigns.length})</h2>
-    ${assigns.length ? `
-      <div class="grid-2">
-        ${assigns.map((a) => {
-          const la = a.latest_attempt;
-          const isProg = la?.status === 'in_progress';
-          return `
-            <article class="exam-card">
-              <div>
-                <div class="exam-card-head">
-                  <div class="chips" style="margin:0">
-                    ${a.subject ? `<span class="chip">${esc(a.subject)}</span>` : ''}
-                    ${a.grade ? `<span class="chip neutral">${esc(a.grade)}</span>` : ''}
-                  </div>
-                  <span class="chip ${a.feedback_mode === 'instant' ? 'mode-practice' : 'mode-test'}">${a.feedback_mode === 'instant' ? 'Practice' : 'Exam'}</span>
-                </div>
-                <h2 class="exam-card-title">${esc(a.title)}</h2>
-                <p class="exam-card-desc">${esc(a.description || '')}</p>
-              </div>
-              <div>
-                <div class="exam-card-meta">
-                  <span>📖 ${a.topic_count} sections</span>
-                  <span>❓ ${a.question_count} questions (${a.total_marks} marks)</span>
-                  ${a.due_at ? `<span>📅 Due ${esc(fmtDateTime(a.due_at))}</span>` : ''}
-                </div>
-                ${isProg ? `
-                  <div class="progress-text">In progress: ${la.answered_count}/${la.total_questions} answered</div>
-                  <div class="progress-bar"><div class="progress-fill" style="width:${Math.round((la.answered_count / Math.max(1, la.total_questions)) * 100)}%"></div></div>
-                ` : la?.status === 'completed' ? `
-                  <div class="small muted" style="margin-bottom:8px">Last attempt: <b>${la.score}/${la.total_marks}</b> (${la.percent}%)${la.pending_review_count ? ` · ⏳ ${la.pending_review_count} awaiting teacher` : ''}</div>
-                ` : ''}
-                <div class="exam-card-actions">
-                  <a class="btn" href="#/test/${esc(a.assignment_id)}" style="flex:1">${isProg ? 'Resume Test →' : 'Start Test →'}</a>
-                  ${la?.status === 'completed' ? `<a class="btn ghost sm" href="#/result/${esc(la.id)}">View Result</a>` : ''}
-                </div>
-              </div>
-            </article>`;
-        }).join('')}
-      </div>` : '<div class="card muted">No tests have been assigned to this class yet.</div>'}
-
-    ${results.length ? `
-      <div class="card" style="margin-top:16px">
-        <h2 style="margin-top:0">My Submitted Results &amp; Teacher Marks</h2>
+      ${assigns.length ? `
         <div class="grid-2">
-          ${results.map((r) => `
-            <a class="btn ghost" href="#/result/${esc(r.id)}" style="justify-content:space-between;padding:12px 14px;border:1px solid var(--line)">
-              <span style="text-align:left"><b>${esc(r.title)}</b><br><span class="muted small">Attempt #${r.attempt_number} · ${esc(fmtDateTime(r.finished_at))}</span></span>
-              <span><b>${r.score}/${r.total_marks}</b> ${r.pending_review_count ? '<span class="chip warn">⏳ Pending</span>' : '<span class="chip ok">✓ Marked</span>'}</span>
-            </a>`).join('')}
-        </div>
-      </div>` : ''}`;
+          ${assigns.map((a) => {
+            const la = a.latest_attempt;
+            const isProg = la?.status === 'in_progress';
+            return `
+              <article class="exam-card">
+                <div>
+                  <div class="exam-card-head">
+                    <div class="chips" style="margin:0">
+                      ${a.subject ? `<span class="chip">${esc(a.subject)}</span>` : ''}
+                      ${a.grade ? `<span class="chip neutral">${esc(a.grade)}</span>` : ''}
+                    </div>
+                    <span class="chip ${a.feedback_mode === 'instant' ? 'mode-practice' : 'mode-test'}">${a.feedback_mode === 'instant' ? 'Practice' : 'Exam'}</span>
+                  </div>
+                  <h2 class="exam-card-title">${esc(a.title)}</h2>
+                  <p class="exam-card-desc">${esc(a.description || '')}</p>
+                </div>
+                <div>
+                  <div class="exam-card-meta">
+                    <span>📖 ${a.topic_count} sections</span>
+                    <span>❓ ${a.question_count} questions (${a.total_marks} marks)</span>
+                    ${a.due_at ? `<span>📅 Due ${esc(fmtDateTime(a.due_at))}</span>` : ''}
+                  </div>
+                  ${isProg ? `
+                    <div class="progress-text">In progress: ${la.answered_count}/${la.total_questions} answered</div>
+                    <div class="progress-bar"><div class="progress-fill" style="width:${Math.round((la.answered_count / Math.max(1, la.total_questions)) * 100)}%"></div></div>
+                  ` : la?.status === 'completed' ? `
+                    <div class="small muted" style="margin-bottom:8px">Last attempt: <b>${la.score}/${la.total_marks}</b> (${la.percent}%)${la.pending_review_count ? ` · ⏳ ${la.pending_review_count} awaiting teacher` : ''}</div>
+                  ` : ''}
+                  <div class="exam-card-actions">
+                    <a class="btn" href="#/test/${esc(a.assignment_id)}" style="flex:1">${isProg ? 'Resume Test →' : 'Start Test →'}</a>
+                    ${la?.status === 'completed' ? `<a class="btn ghost sm" href="#/result/${esc(la.id)}">View Result</a>` : ''}
+                  </div>
+                </div>
+              </article>`;
+          }).join('')}
+        </div>` : '<div class="card muted">No tests have been assigned to this class yet.</div>'}`;
 
-  document.getElementById('stuLogoutBtn').onclick = async () => {
-    await post('/api/student', { action: 'logout' });
-    currentStudentCtx = null;
-    location.hash = '#/';
+    const resultsHtml = `
+      <div class="card" style="margin-top:0">
+        <h2 style="margin-top:0">My Submitted Results &amp; Teacher Marks (${results.length})</h2>
+        ${results.length ? `
+          <div class="grid-2">
+            ${results.map((r) => `
+              <a class="btn ghost" href="#/result/${esc(r.id)}" style="justify-content:space-between;padding:12px 14px;border:1px solid var(--line)">
+                <span style="text-align:left"><b>${esc(r.title)}</b><br><span class="muted small">Attempt #${r.attempt_number} · ${esc(fmtDateTime(r.finished_at))}</span></span>
+                <span><b>${r.score}/${r.total_marks}</b> ${r.pending_review_count ? '<span class="chip warn">⏳ Pending</span>' : '<span class="chip ok">✓ Marked</span>'}</span>
+              </a>`).join('')}
+          </div>` : '<p class="muted small" style="margin:0">You have not completed any tests in this class yet.</p>'}
+      </div>`;
+
+    app.innerHTML = `
+      <div class="app-shell">
+        <aside class="app-sidebar">
+          <div class="app-sidebar-head">
+            <div class="app-sidebar-kicker">Student Portal</div>
+            <div class="app-sidebar-title">${esc(cls.name)}</div>
+            <div class="app-sidebar-sub">${esc(stu.name)}${stu.roll_no ? ` · #${esc(stu.roll_no)}` : ''}</div>
+          </div>
+          <nav class="app-sidebar-nav" aria-label="Classroom sections">
+            <button type="button" class="app-sidebar-link ${tab === 'tests' ? 'active' : ''}" data-stu-tab="tests">
+              <span class="app-sidebar-link-main">
+                <span class="material-symbols-outlined" aria-hidden="true">assignment</span>
+                <span>Assigned Tests</span>
+              </span>
+              <span class="app-sidebar-badge">${assigns.length}</span>
+            </button>
+            <button type="button" class="app-sidebar-link ${tab === 'results' ? 'active' : ''}" data-stu-tab="results">
+              <span class="app-sidebar-link-main">
+                <span class="material-symbols-outlined" aria-hidden="true">fact_check</span>
+                <span>My Results</span>
+              </span>
+              <span class="app-sidebar-badge">${results.length}</span>
+            </button>
+            ${cls.show_leaderboard ? `
+              <a class="app-sidebar-link" href="#/leaderboard">
+                <span class="app-sidebar-link-main">
+                  <span class="material-symbols-outlined" aria-hidden="true">emoji_events</span>
+                  <span>Leaderboard</span>
+                </span>
+              </a>` : ''}
+          </nav>
+          <div class="app-sidebar-foot">
+            <button type="button" class="btn sm ghost full" id="stuLogoutBtn">Switch Class / Log out</button>
+          </div>
+        </aside>
+
+        <div class="app-main">
+          <div class="class-banner">
+            <div class="between" style="flex-wrap:wrap;gap:10px">
+              <div>
+                <div class="chips" style="margin:0 0 6px">
+                  <span class="code-pill">${esc(cls.class_code)}</span>
+                  <span class="chip">👤 ${esc(stu.name)}${stu.roll_no ? ` (${esc(stu.roll_no)})` : ''}</span>
+                </div>
+                <h1 style="margin:0">${esc(cls.name)}</h1>
+                <p class="muted small" style="margin:4px 0 0">Teacher: <b>${esc(cls.teacher_name)}</b></p>
+              </div>
+              ${cls.show_leaderboard ? '<a class="btn secondary sm" href="#/leaderboard">🏆 Class Leaderboard</a>' : ''}
+            </div>
+          </div>
+          ${tab === 'results' ? resultsHtml : testsHtml}
+        </div>
+      </div>`;
+
+    app.querySelectorAll('[data-stu-tab]').forEach((b) => {
+      b.onclick = () => draw(b.dataset.stuTab);
+    });
+    document.getElementById('stuLogoutBtn').onclick = async () => {
+      await post('/api/student', { action: 'logout' });
+      currentStudentCtx = null;
+      location.hash = '#/';
+    };
   };
+
+  draw(activeSideTab);
 }
 
 // ---------- Test Runner ----------
 async function viewTestRunner(assignmentId) {
   stopLessonTimer(); stopExamTimer(); detachTracking();
   updateNavBar('#/test/' + assignmentId);
-  app.innerHTML = '<div class="card muted">Loading test…</div>';
+  app.innerHTML = renderProgressLoader({
+    title: 'Preparing your test',
+    subtitle: 'Private Classroom Assessment',
+    label: 'Loading sections & saved answers…',
+    percent: 62,
+    steps: [
+      { state: 'done', text: 'Class session verified' },
+      { state: 'active', text: 'Fetching questions & saved progress…' },
+      { state: 'pending', text: 'Syncing activity & batch timers' },
+    ],
+  });
 
   let bundle;
   try {
@@ -1305,7 +1519,17 @@ function showSectionBatch(ti) {
 
 async function finishExam(autoSubmitted = false, autoSubmitReason = null) {
   stopLessonTimer(); stopExamTimer(); detachTracking();
-  app.innerHTML = '<div class="card muted">Submitting final test…</div>';
+  app.innerHTML = renderProgressLoader({
+    title: 'Submitting final test',
+    subtitle: S.exam?.title || 'Saving final attempt',
+    label: 'Finalizing answers & calculating marks…',
+    percent: 84,
+    steps: [
+      { state: 'done', text: 'Saved checked section answers' },
+      { state: 'active', text: 'Computing final scores & badges…' },
+      { state: 'pending', text: 'Preparing your question review' },
+    ],
+  });
   try {
     const res = await post('/api/quiz', {
       action: 'finish',
@@ -1328,7 +1552,17 @@ async function finishExam(autoSubmitted = false, autoSubmitReason = null) {
 async function viewResult(attemptId) {
   stopLessonTimer(); stopExamTimer(); detachTracking();
   updateNavBar('#/result/' + attemptId);
-  app.innerHTML = '<div class="card muted">Loading result &amp; teacher marks…</div>';
+  app.innerHTML = renderProgressLoader({
+    title: 'Loading your results',
+    subtitle: 'Question-by-question review',
+    label: 'Checking latest teacher marks & feedback…',
+    percent: 70,
+    steps: [
+      { state: 'done', text: 'Student session verified' },
+      { state: 'active', text: 'Fetching latest scores & teacher notes…' },
+      { state: 'pending', text: 'Preparing section breakdown' },
+    ],
+  });
   try {
     const res = await api(`/api/quiz?action=result&attemptId=${encodeURIComponent(attemptId)}`);
     renderAttemptReport(res.attempt);
@@ -1449,51 +1683,97 @@ async function viewLeaderboard(initialAssignmentId = '') {
   let period = 'all';
 
   const draw = async () => {
-    app.innerHTML = '<div class="card muted">Loading class leaderboard…</div>';
+    setWideLayout(true);
+    app.innerHTML = renderSidebarSkeleton({
+      kicker: 'Student Portal',
+      sidebarTitle: currentStudentCtx?.class?.name || 'Your Classroom',
+      sidebarSub: currentStudentCtx?.student?.name ? `Student: ${currentStudentCtx.student.name}` : 'Private Leaderboard',
+      navItems: [
+        { key: 'tests', icon: 'assignment', label: 'Assigned Tests' },
+        { key: 'leaderboard', icon: 'emoji_events', label: 'Leaderboard' },
+      ],
+      activeKey: 'leaderboard',
+      headline: 'Loading class leaderboard…',
+      subline: 'Calculating rankings, XP totals, and best test times for your class.',
+      showKpis: false,
+      cardRows: 5,
+    });
     try {
       const qs = new URLSearchParams({ action: 'leaderboard', period });
       if (selectedAssign) qs.set('assignmentId', selectedAssign);
       const data = await api('/api/student?' + qs.toString());
       if (data.enabled === false) {
+        setWideLayout(false);
         app.innerHTML = '<div class="card warnbox">Leaderboard is disabled by your teacher for this class.</div><a class="btn" href="#/class">Back to Class</a>';
         return;
       }
       const entries = data.entries || [];
+      const clsName = currentStudentCtx?.class?.name || 'Class';
+      const stuName = currentStudentCtx?.student?.name || 'Student';
       app.innerHTML = `
-        <div class="between" style="flex-wrap:wrap;gap:10px;margin-bottom:12px">
-          <div><h1 style="margin:0">🏆 Class Leaderboard</h1><p class="muted small" style="margin:2px 0 0">Visible only to students in your class.</p></div>
-          <a class="btn ghost" href="#/class">← Class Dashboard</a>
-        </div>
-        <div class="card">
-          <div class="row row-grow">
-            <select id="lbAssignSel" style="margin:0">
-              <option value="">All Class Tests</option>
-              ${(data.assignments || []).map((a) => `<option value="${esc(a.id)}" ${selectedAssign === a.id ? 'selected' : ''}>${esc(a.title)}</option>`).join('')}
-            </select>
-            <div class="tabs" style="margin:0">
-              <button class="tab-btn ${period === 'all' ? 'active' : ''}" id="lbAllBtn">All Time</button>
-              <button class="tab-btn ${period === 'week' ? 'active' : ''}" id="lbWeekBtn">This Week</button>
+        <div class="app-shell">
+          <aside class="app-sidebar">
+            <div class="app-sidebar-head">
+              <div class="app-sidebar-kicker">Student Portal</div>
+              <div class="app-sidebar-title">${esc(clsName)}</div>
+              <div class="app-sidebar-sub">${esc(stuName)}</div>
+            </div>
+            <nav class="app-sidebar-nav" aria-label="Classroom navigation">
+              <a class="app-sidebar-link" href="#/class">
+                <span class="app-sidebar-link-main">
+                  <span class="material-symbols-outlined" aria-hidden="true">assignment</span>
+                  <span>Assigned Tests</span>
+                </span>
+              </a>
+              <a class="app-sidebar-link active" href="#/leaderboard">
+                <span class="app-sidebar-link-main">
+                  <span class="material-symbols-outlined" aria-hidden="true">emoji_events</span>
+                  <span>Leaderboard</span>
+                </span>
+              </a>
+            </nav>
+            <div class="app-sidebar-foot">
+              <a class="btn sm ghost full" href="#/class">← Back to Class</a>
+            </div>
+          </aside>
+
+          <div class="app-main">
+            <div class="between" style="flex-wrap:wrap;gap:10px;margin-bottom:12px">
+              <div><h1 style="margin:0">🏆 Class Leaderboard</h1><p class="muted small" style="margin:2px 0 0">Visible only to students in your class.</p></div>
+            </div>
+            <div class="card">
+              <div class="row row-grow">
+                <select id="lbAssignSel" style="margin:0">
+                  <option value="">All Class Tests</option>
+                  ${(data.assignments || []).map((a) => `<option value="${esc(a.id)}" ${selectedAssign === a.id ? 'selected' : ''}>${esc(a.title)}</option>`).join('')}
+                </select>
+                <div class="tabs" style="margin:0">
+                  <button class="tab-btn ${period === 'all' ? 'active' : ''}" id="lbAllBtn">All Time</button>
+                  <button class="tab-btn ${period === 'week' ? 'active' : ''}" id="lbWeekBtn">This Week</button>
+                </div>
+              </div>
+              ${entries.length ? `
+                <table class="data" style="margin-top:14px">
+                  <thead><tr><th>Rank</th><th>Student</th><th>Score</th><th>XP</th><th>Time</th></tr></thead>
+                  <tbody>
+                    ${entries.map((e) => `
+                      <tr>
+                        <td><b>#${e.rank}</b></td>
+                        <td><b>${esc(e.student)}</b></td>
+                        <td><b>${e.percent}%</b> <span class="muted small">(${e.score}/${e.totalMarks})</span></td>
+                        <td><span class="xp-pill">⭐ ${e.xp}</span></td>
+                        <td class="small">${fmtDuration(e.durationSeconds)}</td>
+                      </tr>`).join('')}
+                  </tbody>
+                </table>` : '<p class="muted" style="margin-top:14px">No completed attempts on the leaderboard yet.</p>'}
             </div>
           </div>
-          ${entries.length ? `
-            <table class="data" style="margin-top:14px">
-              <thead><tr><th>Rank</th><th>Student</th><th>Score</th><th>XP</th><th>Time</th></tr></thead>
-              <tbody>
-                ${entries.map((e) => `
-                  <tr>
-                    <td><b>#${e.rank}</b></td>
-                    <td><b>${esc(e.student)}</b></td>
-                    <td><b>${e.percent}%</b> <span class="muted small">(${e.score}/${e.totalMarks})</span></td>
-                    <td><span class="xp-pill">⭐ ${e.xp}</span></td>
-                    <td class="small">${fmtDuration(e.durationSeconds)}</td>
-                  </tr>`).join('')}
-              </tbody>
-            </table>` : '<p class="muted" style="margin-top:14px">No completed attempts on the leaderboard yet.</p>'}
         </div>`;
       document.getElementById('lbAllBtn').onclick = () => { period = 'all'; draw(); };
       document.getElementById('lbWeekBtn').onclick = () => { period = 'week'; draw(); };
       document.getElementById('lbAssignSel').onchange = (ev) => { selectedAssign = ev.target.value; draw(); };
     } catch (e) {
+      setWideLayout(false);
       if (e?.status === 401) {
         app.innerHTML = '<div class="card"><h2>Class Login Required</h2><p class="muted">Leaderboards are private to each class. Enter your Class Code and log in first.</p><a class="btn" href="#/">Enter Class Code</a></div>';
         return;

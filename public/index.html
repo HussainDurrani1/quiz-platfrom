@@ -39,7 +39,15 @@
   </div>
 </header>
 
-<main id="app" class="wrap"><div class="card muted">Loading Quizify…</div></main>
+<main id="app" class="wrap">
+  <div class="qz-loader-min" role="status" aria-live="polite">
+    <img src="/favicon.svg" alt="Quizify" class="qz-loader-logo" width="60" height="60">
+    <h1 class="qz-loader-title">Quizify</h1>
+    <p class="qz-loader-sub">Loading your private classroom…</p>
+    <div class="qz-loader-bar"><div class="qz-loader-bar-fill is-indeterminate"></div></div>
+    <p class="qz-loader-foot">Private Classroom Assessment Platform</p>
+  </div>
+</main>
 
 <footer class="site-footer">
   <div class="site-footer-inner">

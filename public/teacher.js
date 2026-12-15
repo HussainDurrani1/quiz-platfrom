@@ -1,6 +1,9 @@
 // Multi-Teacher Portal: Auth, Classes, Private Student Roster, Visual Test Builder,
 // Grading & Immediate Image Cleanup, Activity Timeline, and Question Bank.
-import { app, esc, api, fmtDateTime, fmtDuration, updateNavBar } from './app.js';
+import {
+  app, esc, api, fmtDateTime, fmtDuration, updateNavBar,
+  setWideLayout, renderProgressLoader, renderSidebarSkeleton, renderInlineSkeletonCard,
+} from './app.js';
 
 const LS_TEACHER_SESSION = 'qp_teacher_session_v1';
 
@@ -130,7 +133,7 @@ let viewGen = 0;
 
 export async function viewAdmin() { return viewTeacher(); }
 
-export async function viewTeacher() {
+export async function viewTeacher(fromAuth = false) {
   updateNavBar('#/teacher');
   const token = await getValidAccessToken();
   if (!token) {
@@ -139,7 +142,50 @@ export async function viewTeacher() {
   }
 
   const gen = ++viewGen;
-  app.innerHTML = '<div class="card muted">Loading your Teacher Workspace…</div>';
+  const teacherNav = [
+    { key: 'classes', icon: 'groups', label: 'Classes & Students' },
+    { key: 'attempts', icon: 'fact_check', label: 'Progress & Marking' },
+    { key: 'tests', icon: 'edit_note', label: 'Tests' },
+    { key: 'bank', icon: 'library_books', label: 'Question Bank' },
+    { key: 'account', icon: 'manage_accounts', label: 'Account' },
+  ];
+  const tabHeadlines = {
+    classes: ['Loading your classes…', 'Fetching active rosters, invite codes, and class assignments.'],
+    attempts: ['Loading student progress…', 'Fetching live solving status, timestamps, and pending marking queue.'],
+    tests: ['Loading your tests…', 'Fetching custom exams, timers, and class assignments.'],
+    bank: ['Loading Question Bank…', 'Fetching saved reusable questions across subjects.'],
+    account: ['Loading account settings…', 'Checking teacher profile and attachment storage mode.'],
+  };
+  const [hl, subl] = tabHeadlines[activeTab] || ['Loading your workspace…', 'Fetching active rosters, quizzes, and pending reviews.'];
+
+  if (fromAuth) {
+    setWideLayout(false);
+    app.innerHTML = renderProgressLoader({
+      title: 'Opening your workspace',
+      subtitle: 'Private Classroom Assessment Platform',
+      label: 'Loading classes, tests & student submissions…',
+      percent: 65,
+      steps: [
+        { state: 'done', text: 'Teacher account verified' },
+        { state: 'active', text: 'Syncing private classes & Question Bank…' },
+        { state: 'pending', text: 'Preparing Teacher Workspace' },
+      ],
+    });
+  } else {
+    setWideLayout(true);
+    app.innerHTML = renderSidebarSkeleton({
+      kicker: 'Teacher Panel',
+      sidebarTitle: 'Teacher Workspace',
+      sidebarSub: 'Private classes & tests',
+      navItems: teacherNav,
+      activeKey: activeTab,
+      headline: hl,
+      subline: subl,
+      showKpis: true,
+      kpiCount: 4,
+      cardRows: 5,
+    });
+  }
 
   let meRes, clsRes, tstRes, attRes;
   try {
@@ -152,6 +198,7 @@ export async function viewTeacher() {
     if (gen !== viewGen) return;
   } catch (e) {
     if (gen !== viewGen) return;
+    setWideLayout(false);
     if (e?.status === 401) {
       writeSession(null);
       renderTeacherAuthScreen('Session expired. Please log in again.');
@@ -171,6 +218,7 @@ export async function viewTeacher() {
     return;
   }
 
+  setWideLayout(true);
   const teacher = meRes.teacher;
   const attachMode = meRes.attachmentMode;
   const classes = clsRes.classes || [];
@@ -182,59 +230,101 @@ export async function viewTeacher() {
   const needsMarkingCount = attempts.filter((a) => (a.pendingReviewCount || 0) > 0).length;
 
   app.innerHTML = `
-    <div class="between" style="flex-wrap:wrap;gap:10px">
-      <div>
-        <div class="chips" style="margin:0 0 4px">
-          <span class="chip">${esc(teacher.display_name)}</span>
-          ${teacher.school_name ? `<span class="chip neutral">${esc(teacher.school_name)}</span>` : ''}
+    <div class="app-shell">
+      <aside class="app-sidebar">
+        <div class="app-sidebar-head">
+          <div class="app-sidebar-kicker">Teacher Panel</div>
+          <div class="app-sidebar-title">${esc(teacher.display_name)}</div>
+          ${teacher.school_name ? `<div class="app-sidebar-sub">${esc(teacher.school_name)}</div>` : '<div class="app-sidebar-sub">Private Workspace</div>'}
         </div>
-        <h1 style="margin:0">Teacher Workspace</h1>
-      </div>
-      <div class="row">
-        <select id="globalClassFilter" style="width:auto;margin:0;padding:8px 12px">
-          <option value="">All Classes (${classes.length})</option>
-          ${classes.map((c) => `<option value="${esc(c.id)}" ${selectedClassFilter === c.id ? 'selected' : ''}>${esc(c.name)} (${esc(c.class_code)})</option>`).join('')}
-        </select>
-        <button class="btn sm ghost" id="refreshDashBtn">↻ Refresh</button>
-        <button class="btn sm" id="topNewTestBtn">+ New Test</button>
-        <button class="btn sm ghost" id="logoutBtn">Log out</button>
-      </div>
-    </div>
 
-    ${meRes.seededCount ? `<div class="feedback ok" style="margin-top:12px">🎉 Welcome! Imported ${meRes.seededCount} sample tests into your private class workspace.</div>` : ''}
+        <nav class="app-sidebar-nav" aria-label="Teacher workspace navigation">
+          <button type="button" class="app-sidebar-link ${activeTab === 'classes' ? 'active' : ''}" data-t-tab="classes">
+            <span class="app-sidebar-link-main">
+              <span class="material-symbols-outlined" aria-hidden="true">groups</span>
+              <span>Classes &amp; Students</span>
+            </span>
+            <span class="app-sidebar-badge">${classes.length}</span>
+          </button>
+          <button type="button" class="app-sidebar-link ${activeTab === 'attempts' ? 'active' : ''}" data-t-tab="attempts">
+            <span class="app-sidebar-link-main">
+              <span class="material-symbols-outlined" aria-hidden="true">fact_check</span>
+              <span>Progress &amp; Marking</span>
+            </span>
+            <span class="app-sidebar-badge">${needsMarkingCount > 0 ? `${needsMarkingCount} to mark` : attempts.length}</span>
+          </button>
+          <button type="button" class="app-sidebar-link ${activeTab === 'tests' ? 'active' : ''}" data-t-tab="tests">
+            <span class="app-sidebar-link-main">
+              <span class="material-symbols-outlined" aria-hidden="true">edit_note</span>
+              <span>Tests</span>
+            </span>
+            <span class="app-sidebar-badge">${tests.length}</span>
+          </button>
+          <button type="button" class="app-sidebar-link ${activeTab === 'bank' ? 'active' : ''}" data-t-tab="bank">
+            <span class="app-sidebar-link-main">
+              <span class="material-symbols-outlined" aria-hidden="true">library_books</span>
+              <span>Question Bank</span>
+            </span>
+            <span class="app-sidebar-badge">${bankCount}</span>
+          </button>
+          <button type="button" class="app-sidebar-link ${activeTab === 'account' ? 'active' : ''}" data-t-tab="account">
+            <span class="app-sidebar-link-main">
+              <span class="material-symbols-outlined" aria-hidden="true">manage_accounts</span>
+              <span>Account</span>
+            </span>
+          </button>
+        </nav>
 
-    <div class="kpi-grid">
-      <div class="kpi-card">
-        <div class="kpi-val">${classes.length}</div>
-        <div class="kpi-lbl">Private Classes</div>
-        <div class="kpi-sub">Isolated class workspaces</div>
-      </div>
-      <div class="kpi-card">
-        <div class="kpi-val">${tests.length}</div>
-        <div class="kpi-lbl">Your Tests</div>
-        <div class="kpi-sub">${bankCount} in Question Bank</div>
-      </div>
-      <div class="kpi-card">
-        <div class="kpi-val">${inProgressCount}</div>
-        <div class="kpi-lbl">Active Now</div>
-        <div class="kpi-sub">Students solving</div>
-      </div>
-      <div class="kpi-card">
-        <div class="kpi-val">${needsMarkingCount}</div>
-        <div class="kpi-lbl">Needs Marking</div>
-        <div class="kpi-sub">Written / photo reviews</div>
-      </div>
-    </div>
+        <div class="app-sidebar-foot">
+          <label class="field-label" for="globalClassFilter" style="margin:0;font-size:11px;text-transform:uppercase;letter-spacing:0.06em;color:var(--muted)">Class Filter</label>
+          <select id="globalClassFilter" style="margin:0;padding:8px 10px;font-size:13px">
+            <option value="">All Classes (${classes.length})</option>
+            ${classes.map((c) => `<option value="${esc(c.id)}" ${selectedClassFilter === c.id ? 'selected' : ''}>${esc(c.name)} (${esc(c.class_code)})</option>`).join('')}
+          </select>
+          <button type="button" class="btn sm full" id="topNewTestBtn">+ New Test</button>
+          <div class="row" style="gap:6px">
+            <button type="button" class="btn sm ghost" id="refreshDashBtn" style="flex:1">↻ Refresh</button>
+            <button type="button" class="btn sm ghost" id="logoutBtn" style="flex:1">Log out</button>
+          </div>
+        </div>
+      </aside>
 
-    <div class="tabs">
-      <button class="tab-btn ${activeTab === 'classes' ? 'active' : ''}" data-t-tab="classes">Classes &amp; Students (${classes.length})</button>
-      <button class="tab-btn ${activeTab === 'attempts' ? 'active' : ''}" data-t-tab="attempts">Student Progress &amp; Marking (${attempts.length})</button>
-      <button class="tab-btn ${activeTab === 'tests' ? 'active' : ''}" data-t-tab="tests">Tests (${tests.length})</button>
-      <button class="tab-btn ${activeTab === 'bank' ? 'active' : ''}" data-t-tab="bank">Question Bank (${bankCount})</button>
-      <button class="tab-btn ${activeTab === 'account' ? 'active' : ''}" data-t-tab="account">Account</button>
-    </div>
+      <div class="app-main">
+        <div class="between" style="flex-wrap:wrap;gap:10px;margin-bottom:4px">
+          <div>
+            <h1 style="margin:0">Teacher Workspace</h1>
+            <p class="muted small" style="margin:2px 0 0">Manage private classes, student progress, quizzes, and marking.</p>
+          </div>
+        </div>
 
-    <div id="tabContent"></div>`;
+        ${meRes.seededCount ? `<div class="feedback ok" style="margin-top:12px">🎉 Welcome! Imported ${meRes.seededCount} sample tests into your private class workspace.</div>` : ''}
+
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-val">${classes.length}</div>
+            <div class="kpi-lbl">Private Classes</div>
+            <div class="kpi-sub">Isolated class workspaces</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-val">${tests.length}</div>
+            <div class="kpi-lbl">Your Tests</div>
+            <div class="kpi-sub">${bankCount} in Question Bank</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-val">${inProgressCount}</div>
+            <div class="kpi-lbl">Active Now</div>
+            <div class="kpi-sub">Students solving</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-val">${needsMarkingCount}</div>
+            <div class="kpi-lbl">Needs Marking</div>
+            <div class="kpi-sub">Written / photo reviews</div>
+          </div>
+        </div>
+
+        <div id="tabContent"></div>
+      </div>
+    </div>`;
 
   const switchTab = (tab) => {
     activeTab = tab;
@@ -265,6 +355,7 @@ export async function viewTeacher() {
 
 // ---------- Teacher Login / Signup ----------
 function renderTeacherAuthScreen(initialMsg = '') {
+  setWideLayout(false);
   let mode = 'login'; // 'login' | 'signup' | 'reset'
   const draw = (msg = initialMsg, isOk = false) => {
     app.innerHTML = `
@@ -277,7 +368,7 @@ function renderTeacherAuthScreen(initialMsg = '') {
           <h2 style="margin-top:6px">Create Teacher Account</h2>
           <p class="muted small">Get your own private classes, student rosters, tests, and leaderboards.</p>
           <label class="field-label">Your Name *</label>
-          <input type="text" id="tName" placeholder="e.g. Nadia Khan">
+          <input type="text" id="tName" placeholder="e.g. Amina Ali">
           <label class="field-label">Academy / School (optional)</label>
           <input type="text" id="tSchool" placeholder="e.g. Bright Future Tuition">
           <label class="field-label">Email *</label>
@@ -341,7 +432,7 @@ function renderTeacherAuthScreen(initialMsg = '') {
           return;
         }
         writeSession(res.session);
-        viewTeacher();
+        viewTeacher(true);
       } catch (e) {
         btn.disabled = false;
         msgBox.innerHTML = `<div class="feedback bad">${esc(e.message)}</div>`;
@@ -456,7 +547,7 @@ function renderClassesTab(classes, tests) {
 
 async function openClassDetail(classId, allTests) {
   const panel = document.getElementById('classDetailPanel');
-  panel.innerHTML = '<div class="card muted">Loading class roster &amp; assigned tests…</div>';
+  panel.innerHTML = renderInlineSkeletonCard('Loading class roster & assigned tests…', 4);
   let detail;
   try {
     detail = await teacherApi(`/api/classes?action=detail&classId=${encodeURIComponent(classId)}`);
@@ -805,7 +896,7 @@ function renderAttemptsTab(classes, attempts) {
 
 async function showAttemptDetail(attemptId) {
   const box = document.getElementById('attemptDetail');
-  box.innerHTML = '<div class="card muted">Loading attempt details &amp; activity timeline…</div>';
+  box.innerHTML = renderInlineSkeletonCard('Loading attempt details, uploaded work & activity timeline…', 4);
   let a, rubrics = {};
   try {
     const res = await teacherApi(`/api/attempts?action=detail&attemptId=${encodeURIComponent(attemptId)}`);
@@ -1083,12 +1174,18 @@ function renderTestsTab(classes, tests, attachMode) {
 
   box.querySelectorAll('[data-edit-test]').forEach((b) => {
     b.onclick = async () => {
+      const ed = document.getElementById('testEditor');
+      ed.innerHTML = renderInlineSkeletonCard('Loading test sections, questions & timer settings…', 3);
+      ed.scrollIntoView({ behavior: 'smooth' });
       const { test } = await teacherApi(`/api/tests?action=detail&testId=${encodeURIComponent(b.dataset.editTest)}`);
       openTestBuilder(test, classes, false, attachMode);
     };
   });
   box.querySelectorAll('[data-dup-test]').forEach((b) => {
     b.onclick = async () => {
+      const ed = document.getElementById('testEditor');
+      ed.innerHTML = renderInlineSkeletonCard('Duplicating test structure & questions…', 3);
+      ed.scrollIntoView({ behavior: 'smooth' });
       const { test } = await teacherApi(`/api/tests?action=detail&testId=${encodeURIComponent(b.dataset.dupTest)}`);
       const copy = structuredClone(test);
       delete copy.id;
@@ -1429,7 +1526,7 @@ function openTestBuilder(initialTest, classes, isNew, attachMode) {
 // ---------- Tab 4: Private Question Bank ----------
 async function renderBankTab(attachMode) {
   const box = document.getElementById('tabContent');
-  box.innerHTML = '<div class="card muted">Loading your Question Bank…</div>';
+  box.innerHTML = renderInlineSkeletonCard('Loading your private Question Bank…', 4);
   let questions = [];
   try {
     questions = (await teacherApi('/api/tests?action=bank')).questions || [];

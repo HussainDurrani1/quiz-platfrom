@@ -172,7 +172,29 @@ export default async function handler(req, res) {
     }
 
     if (action === 'deleteTest') {
-      const { error } = await sb.from('tests').delete().eq('id', b.testId).eq('teacher_id', user.id);
+      const testId = String(b.testId || '');
+      if (!testId) return res.status(400).json({ error: 'testId is required' });
+
+      // Clean up active R2 / local attachment files for any attempts under this test first
+      const { data: attempts } = await sb.from('test_attempts')
+        .select('id').eq('test_id', testId).eq('teacher_id', user.id);
+      const attemptIds = (attempts || []).map((a) => a.id);
+      if (attemptIds.length) {
+        const { data: activeImgs } = await sb.from('image_attachments')
+          .select('storage_backend, storage_key')
+          .in('attempt_id', attemptIds).eq('teacher_id', user.id).eq('status', 'active');
+        if (activeImgs?.length) {
+          await deleteStoredObjects(activeImgs.map((x) => ({ storageBackend: x.storage_backend, storageKey: x.storage_key })));
+        }
+        await sb.from('image_attachments').delete().in('attempt_id', attemptIds).eq('teacher_id', user.id);
+        await sb.from('activity_logs').delete().in('attempt_id', attemptIds).eq('teacher_id', user.id);
+        await sb.from('answers').delete().in('attempt_id', attemptIds).eq('teacher_id', user.id);
+        await sb.from('test_attempts').delete().in('id', attemptIds).eq('teacher_id', user.id);
+      }
+
+      await sb.from('test_assignments').delete().eq('test_id', testId).eq('teacher_id', user.id);
+      await sb.from('questions').delete().eq('test_id', testId).eq('teacher_id', user.id).eq('in_bank', false);
+      const { error } = await sb.from('tests').delete().eq('id', testId).eq('teacher_id', user.id);
       if (error) return res.status(400).json({ error: error.message });
       return res.status(200).json({ ok: true });
     }

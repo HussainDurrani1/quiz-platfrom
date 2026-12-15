@@ -185,7 +185,7 @@ export async function viewTeacher() {
     <div class="between" style="flex-wrap:wrap;gap:10px">
       <div>
         <div class="chips" style="margin:0 0 4px">
-          <span class="chip">👩‍🏫 ${esc(teacher.display_name)}</span>
+          <span class="chip">${esc(teacher.display_name)}</span>
           ${teacher.school_name ? `<span class="chip neutral">${esc(teacher.school_name)}</span>` : ''}
         </div>
         <h1 style="margin:0">Teacher Workspace</h1>
@@ -1053,6 +1053,7 @@ function renderTestsTab(classes, tests, attachMode) {
       </div>
       <button class="btn" id="newTestBtn">+ Create New Test</button>
     </div>
+    <div id="testsMsg"></div>
     <div class="grid-2">
       ${tests.map((t) => `
         <div class="card" style="display:flex;flex-direction:column;justify-content:space-between">
@@ -1096,10 +1097,38 @@ function renderTestsTab(classes, tests, attachMode) {
     };
   });
   box.querySelectorAll('[data-del-test]').forEach((b) => {
+    let armed = false;
+    let armTimer = null;
     b.onclick = async () => {
-      if (!confirm('Delete this test and all its class assignments?')) return;
-      await teacherPost('/api/tests', { action: 'deleteTest', testId: b.dataset.delTest });
-      viewTeacher();
+      if (!armed) {
+        armed = true;
+        b.textContent = 'Confirm Delete';
+        b.classList.remove('danger-soft');
+        b.classList.add('danger');
+        armTimer = setTimeout(() => {
+          armed = false;
+          b.textContent = '🗑';
+          b.classList.remove('danger');
+          b.classList.add('danger-soft');
+        }, 4000);
+        return;
+      }
+      clearTimeout(armTimer);
+      b.disabled = true;
+      b.textContent = 'Deleting…';
+      const msgBox = document.getElementById('testsMsg');
+      if (msgBox) msgBox.innerHTML = '';
+      try {
+        await teacherPost('/api/tests', { action: 'deleteTest', testId: b.dataset.delTest });
+        viewTeacher();
+      } catch (e) {
+        b.disabled = false;
+        b.textContent = '🗑';
+        b.classList.remove('danger');
+        b.classList.add('danger-soft');
+        armed = false;
+        if (msgBox) msgBox.innerHTML = `<div class="feedback bad">Could not delete test: ${esc(e.message)}</div>`;
+      }
     };
   });
 

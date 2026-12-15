@@ -459,8 +459,8 @@ async function viewHome() {
       <div>
         <h2>Trusted by private tutors &amp; schools</h2>
         <blockquote class="qz-quote">
-          <p style="margin:0 0 10px">“My Grade 10 students used to lose answers on spotty Wi-Fi. Now every response autosaves and I can grade handwritten diagrams right from the queue.”</p>
-          <footer class="small" style="font-weight:700">— Nadia Khan, Physics &amp; Biology Tutor</footer>
+          <p style="margin:0 0 10px">“As a home tutor, having students read concepts first, save progress every few questions, and upload handwritten work makes every test effortless. Tab tracking and per-question review save me hours every week.”</p>
+          <footer class="small" style="font-weight:700">— Hussain Durrani, Home Tutor</footer>
         </blockquote>
       </div>
       <div>

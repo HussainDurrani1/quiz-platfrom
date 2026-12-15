@@ -21,12 +21,12 @@ function loadLocalSeeds() {
 async function seedFoundingTeacherIfNeeded(sb, teacher) {
   if (!teacher?.is_founding) return 0;
 
-  const { count: testCount } = await sb
-    .from('tests')
-    .select('id', { count: 'exact', head: true })
-    .eq('teacher_id', teacher.id);
+  const [{ count: testCount }, { count: classCount }] = await Promise.all([
+    sb.from('tests').select('id', { count: 'exact', head: true }).eq('teacher_id', teacher.id),
+    sb.from('classes').select('id', { count: 'exact', head: true }).eq('teacher_id', teacher.id),
+  ]);
 
-  if ((testCount || 0) > 0) return 0;
+  if ((testCount || 0) > 0 || (classCount || 0) > 0) return 0;
 
   // Ensure a default class exists
   let { data: classes } = await sb

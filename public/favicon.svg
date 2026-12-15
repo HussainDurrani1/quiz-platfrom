@@ -1,7 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none">
-  <rect width="32" height="32" rx="8" fill="#EFF6FF"/>
-  <rect x="6" y="17.5" width="20" height="7.5" rx="2.5" fill="#10B981"/>
-  <rect x="6" y="12.25" width="20" height="7.5" rx="2.5" fill="#3B82F6"/>
-  <rect x="6" y="7" width="20" height="7.5" rx="2.5" fill="#6366F1"/>
-  <path d="M11 10.75h10" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none" role="img" aria-label="Quizify Logo">
+  <rect width="128" height="128" rx="28" fill="#134235"/>
+  <rect x="10" y="10" width="108" height="108" rx="20" stroke="#A1D1BF" stroke-opacity="0.28" stroke-width="2"/>
+  <circle cx="60" cy="60" r="28" stroke="#FFFFFF" stroke-width="11"/>
+  <path d="M53 60L59 66L72 52" stroke="#A1D1BF" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M76 76L94 94" stroke="#FDA8CF" stroke-width="11" stroke-linecap="round"/>
 </svg>

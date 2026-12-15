@@ -187,7 +187,6 @@ export async function viewTeacher() {
         <div class="chips" style="margin:0 0 4px">
           <span class="chip">👩‍🏫 ${esc(teacher.display_name)}</span>
           ${teacher.school_name ? `<span class="chip neutral">${esc(teacher.school_name)}</span>` : ''}
-          ${teacher.is_founding ? '<span class="chip ok">Founding Tutor</span>' : ''}
         </div>
         <h1 style="margin:0">Teacher Workspace</h1>
       </div>
@@ -278,7 +277,7 @@ function renderTeacherAuthScreen(initialMsg = '') {
           <h2 style="margin-top:6px">Create Teacher Account</h2>
           <p class="muted small">Get your own private classes, student rosters, tests, and leaderboards.</p>
           <label class="field-label">Your Name *</label>
-          <input type="text" id="tName" placeholder="e.g. Hussain Durrani">
+          <input type="text" id="tName" placeholder="e.g. Nadia Khan">
           <label class="field-label">Academy / School (optional)</label>
           <input type="text" id="tSchool" placeholder="e.g. Bright Future Tuition">
           <label class="field-label">Email *</label>
@@ -299,7 +298,7 @@ function renderTeacherAuthScreen(initialMsg = '') {
           <h2 style="margin-top:6px">Teacher Log In</h2>
           <p class="muted small">Access your private classes, student submissions, and tests.</p>
           <label class="field-label">Email *</label>
-          <input type="email" id="tEmail" placeholder="hussaindurrani85@gmail.com">
+          <input type="email" id="tEmail" placeholder="teacher@example.com">
           <label class="field-label">Password *</label>
           <input type="password" id="tPw" placeholder="Your password">
           <button class="btn lg full" id="tSubmitBtn">Log in to Workspace →</button>
@@ -594,7 +593,7 @@ async function openClassDetail(classId, allTests) {
   document.getElementById('addStuBtn').onclick = () => {
     const area = document.getElementById('stuFormArea');
     area.innerHTML = `
-      <div class="card" style="background:#f8fafc;margin-bottom:12px">
+      <div class="card surface-low" style="margin-bottom:12px">
         <h4 style="margin:0 0 8px">Add Student to ${esc(cls.name)}</h4>
         <div class="grid-3" style="margin:0">
           <div><label class="field-label">Student Name *</label><input type="text" id="stName" placeholder="e.g. Ayesha Khan"></div>
@@ -627,7 +626,7 @@ async function openClassDetail(classId, allTests) {
   document.getElementById('bulkAddStuBtn').onclick = () => {
     const area = document.getElementById('stuFormArea');
     area.innerHTML = `
-      <div class="card" style="background:#f8fafc;margin-bottom:12px">
+      <div class="card surface-low" style="margin-bottom:12px">
         <h4 style="margin:0 0 6px">Bulk Add Students</h4>
         <p class="muted small" style="margin-top:0">One student per line: <code>Name, Roll No (optional), Password</code></p>
         <textarea id="bulkStuTxt" style="min-height:110px" placeholder="Ayesha Khan, 101, pass123&#10;Bilal Ahmed, 102, pass456&#10;Zara Tariq, , sun789"></textarea>
@@ -854,7 +853,7 @@ async function showAttemptDetail(attemptId) {
         <div class="kpi-card"><div class="kpi-val">${fmtDuration(a.durationSeconds)}</div><div class="kpi-lbl">Active Time</div></div>
       </div>
 
-      <div class="card" style="background:#fffcf5;border-color:var(--warn-border);margin:0">
+      <div class="card" style="background:var(--warn-bg);color:var(--warn-text);border-color:var(--warn-border);margin:0">
         <div class="between" style="flex-wrap:wrap;gap:6px">
           <h3 style="margin:0">Browser Activity Timeline (Tabs: ${a.tabSwitchCount} · Closes: ${a.siteCloseCount})</h3>
           <span class="muted small">Monitors tab/window focus &amp; exits while open + 25s heartbeats</span>
@@ -926,7 +925,7 @@ async function showAttemptDetail(attemptId) {
       let ansHtml = '';
       if (x.type === 'writing') {
         const txt = (x.text || '').trim();
-        ansHtml = `<div style="margin:8px 0;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fafbff;white-space:pre-wrap">${txt ? esc(txt) : '<span class="muted">Blank response</span>'}</div>`;
+        ansHtml = `<div style="margin:8px 0;padding:10px 12px;border:1px solid var(--line-soft);border-radius:8px;background:var(--surface-low);white-space:pre-wrap">${txt ? esc(txt) : '<span class="muted">Blank response</span>'}</div>`;
       } else if (x.type === 'blanks') {
         const blanks = Array.isArray(x.blanks) ? x.blanks : [];
         const resArr = Array.isArray(x.blankResults) ? x.blankResults : [];
@@ -956,7 +955,7 @@ async function showAttemptDetail(attemptId) {
           ${ansHtml}
           ${renderAttachmentPlaceholderHtml(x.attachment)}
           ${(rubricInfo.rubric || rubricInfo.sampleAnswer) ? `
-            <div class="muted small" style="margin-top:6px;padding:8px 10px;background:#f8fafc;border-radius:8px;border:1px solid var(--line)">
+            <div class="muted small surface-low" style="margin-top:6px;padding:8px 10px;border-radius:8px">
               ${rubricInfo.rubric ? `<div><b>Rubric:</b> ${esc(rubricInfo.rubric)}</div>` : ''}
               ${rubricInfo.sampleAnswer ? `<div><b>Model Answer:</b> ${esc(rubricInfo.sampleAnswer)}</div>` : ''}
             </div>` : ''}
@@ -1189,7 +1188,7 @@ function openTestBuilder(initialTest, classes, isNew, attachMode) {
         <label class="field-label">Description</label>
         <input type="text" id="tbDesc" value="${esc(draft.description || '')}">
 
-        <div class="card" style="background:#f8fafc;padding:12px">
+        <div class="card surface-low" style="padding:12px">
           <div class="grid-3" style="margin:0">
             <div><label class="field-label">Feedback</label>
               <select id="tbFb">
@@ -1429,7 +1428,7 @@ async function renderBankTab(attachMode) {
   document.getElementById('newBankQBtn').onclick = () => {
     const f = document.getElementById('newBankForm');
     f.innerHTML = `
-      <div class="card" style="background:#f8fafc;margin-bottom:12px">
+      <div class="card surface-low" style="margin-bottom:12px">
         <div class="grid-3" style="margin:0">
           <input type="text" id="bqSubj" placeholder="Subject (e.g. Maths)">
           <input type="text" id="bqTag" placeholder="Topic tag">

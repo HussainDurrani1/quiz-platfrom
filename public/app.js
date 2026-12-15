@@ -339,33 +339,156 @@ async function viewHome() {
   const pendingLegacy = sessionStorage.getItem(LS_PENDING_LEGACY);
 
   app.innerHTML = `
-    <section class="hero-card">
-      <div class="hero-pill">Private Classroom Assessment Platform</div>
-      <h1>Enter your Class Code</h1>
-      <p>Your classes, tests, and scores are private to you and your teacher. Ask your teacher for your 6-character Class Code or invite link.</p>
-    </section>
-
     ${pendingLegacy ? `<div class="warnbox">🔒 Tests are now organized inside private classes. Enter your Class Code &amp; log in to open <code>${esc(pendingLegacy)}</code>.</div>` : ''}
 
-    <div class="card" style="max-width:480px;margin:0 auto 18px">
-      <h2 style="margin-top:0">Student Class Entry</h2>
-      <label class="field-label" for="classCodeInp">Class Code</label>
-      <input type="text" id="classCodeInp" placeholder="e.g. M10A4K" style="text-transform:uppercase;letter-spacing:0.1em;font-weight:700;font-size:17px">
-      <div id="codeErr"></div>
-      <button class="btn lg full" id="enterCodeBtn">Continue to Class Login →</button>
-    </div>
-
-    ${recent.length ? `
-      <div class="card" style="max-width:480px;margin:0 auto">
-        <h3 style="margin-top:0">Recent Classes on This Device</h3>
-        <div style="display:flex;flex-direction:column;gap:8px">
-          ${recent.map((r) => `
-            <a href="#/c/${encodeURIComponent(r.classCode)}" class="btn ghost between" style="justify-content:space-between">
-              <span><b>${esc(r.name)}</b> <span class="muted small">(${esc(r.teacherName)})</span></span>
-              <span class="code-pill">${esc(r.classCode)}</span>
-            </a>`).join('')}
+    <section class="qz-hero">
+      <div>
+        <p class="qz-kicker">Private Classroom Assessments</p>
+        <h1 class="qz-hero-title">Calm, private quizzes for real classrooms.</h1>
+        <p class="qz-hero-sub">
+          Teachers build and assign tests in under two minutes. Students join with a 6-character Class Code on any phone—no cluttered feeds, no public profiles, and automatic progress saving.
+        </p>
+        <div class="row" style="gap:12px">
+          <a href="#/teacher" class="btn lg">Create a Teacher Workspace</a>
+          <button type="button" id="focusCodeBtn" class="btn lg ghost">Enter Class Code</button>
         </div>
-      </div>` : ''}`;
+        <div class="qz-checks">
+          <span class="qz-check-item"><span class="material-symbols-outlined" aria-hidden="true">check_circle</span> Autosaves every 25s</span>
+          <span class="qz-check-item"><span class="material-symbols-outlined" aria-hidden="true">check_circle</span> Mobile-first for students</span>
+          <span class="qz-check-item"><span class="material-symbols-outlined" aria-hidden="true">check_circle</span> Tab-switch &amp; integrity logs</span>
+        </div>
+      </div>
+
+      <div class="qz-stationery-card" id="joinCard">
+        <div class="qz-card-top">
+          <span class="small" style="font-weight:700">Quick Student Entry</span>
+          <span class="code-pill">6-CHAR CODE</span>
+        </div>
+        <div>
+          <h3 style="margin:0 0 2px">Join your private class</h3>
+          <p class="muted small" style="margin:0">No email required · Name or Roll No + Teacher password</p>
+        </div>
+        <div class="qz-inner-box">
+          <div class="between">
+            <span class="small" style="font-weight:700">Private Classroom Integrity</span>
+            <span class="chip ok">Autosaved</span>
+          </div>
+          <p class="muted small" style="margin:6px 0 0">Rosters, scores, and class leaderboards remain hidden until verified.</p>
+        </div>
+        <div>
+          <label class="field-label" for="classCodeInp">Enter Class Code</label>
+          <div class="row" style="gap:8px;flex-wrap:nowrap">
+            <input type="text" id="classCodeInp" placeholder="e.g. M10A4K" style="margin:0;text-transform:uppercase;letter-spacing:0.1em;font-family:'Source Code Pro',monospace;font-weight:700;font-size:15px">
+            <button class="btn" id="enterCodeBtn" type="button" style="white-space:nowrap">Join →</button>
+          </div>
+          <div id="codeErr" style="margin-top:6px"></div>
+        </div>
+        ${recent.length ? `
+          <div style="padding-top:8px;border-top:1px solid var(--line-soft)">
+            <div class="small muted" style="font-weight:700;margin-bottom:6px">Recent Classes on This Device</div>
+            <div style="display:flex;flex-direction:column;gap:6px">
+              ${recent.map((r) => `
+                <a href="#/c/${encodeURIComponent(r.classCode)}" class="btn sm ghost" style="justify-content:space-between">
+                  <span><b>${esc(r.name)}</b> <span class="muted small">(${esc(r.teacherName)})</span></span>
+                  <span class="code-pill">${esc(r.classCode)}</span>
+                </a>`).join('')}
+            </div>
+          </div>` : ''}
+      </div>
+    </section>
+
+    <section class="qz-band">
+      <div style="max-width:560px">
+        <h2>How it works in three steps</h2>
+        <p class="muted" style="margin:0">Designed so teachers spend time teaching and students stay focused on the test.</p>
+      </div>
+      <div class="qz-step-grid">
+        <article class="card" style="margin:0">
+          <span class="material-symbols-outlined" style="font-size:28px;color:var(--brand);margin-bottom:8px" aria-hidden="true">folder_shared</span>
+          <h3>1. Create a private class</h3>
+          <p class="muted" style="margin:0">Set up your class in seconds, import your student roster, and get a unique 6-character Class Code.</p>
+        </article>
+        <article class="card" style="margin:0">
+          <span class="material-symbols-outlined" style="font-size:28px;color:var(--brand);margin-bottom:8px" aria-hidden="true">edit_note</span>
+          <h3>2. Build &amp; assign a quiz</h3>
+          <p class="muted" style="margin:0">Add multiple-choice, fill-in-the-blanks, short-answer, or photo-upload questions from scratch or your Question Bank.</p>
+        </article>
+        <article class="card" style="margin:0">
+          <span class="material-symbols-outlined" style="font-size:28px;color:var(--brand);margin-bottom:8px" aria-hidden="true">fact_check</span>
+          <h3>3. Grade with full context</h3>
+          <p class="muted" style="margin:0">Auto-grade objective questions, mark written work inline, and review tab-switch timelines before publishing scores.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="qz-role-grid">
+      <article class="card" style="margin:0;display:flex;flex-direction:column;justify-content:space-between;gap:16px">
+        <div>
+          <div class="row" style="color:var(--brand);margin-bottom:8px">
+            <span class="material-symbols-outlined" aria-hidden="true">school</span>
+            <span class="small" style="font-weight:700">Teacher Workspace</span>
+          </div>
+          <h2>Built for fast authoring and calm marking</h2>
+          <ul style="padding-left:18px;margin:10px 0 0;color:var(--muted);line-height:1.8">
+            <li>Reusable Question Bank tagged by subject, topic, and language</li>
+            <li>Bulk student roster import and one-click Class Code rotation</li>
+            <li>Live marking queue with browser activity &amp; 25s heartbeat logs</li>
+          </ul>
+        </div>
+        <div><a href="#/teacher" class="btn lg">Open Teacher Panel →</a></div>
+      </article>
+
+      <article class="card" style="margin:0;display:flex;flex-direction:column;justify-content:space-between;gap:16px">
+        <div>
+          <div class="row" style="color:var(--secondary);margin-bottom:8px">
+            <span class="material-symbols-outlined" aria-hidden="true">smartphone</span>
+            <span class="small" style="font-weight:700">Student Portal</span>
+          </div>
+          <h2>Distraction-free testing on any phone</h2>
+          <ul style="padding-left:18px;margin:10px 0 0;color:var(--muted);line-height:1.8">
+            <li>Join in two taps with a 6-character Class Code or invite link</li>
+            <li>Offline-resilient autosave and compressed handwritten photo uploads</li>
+            <li>Clear question-by-question review once your teacher finalizes marks</li>
+          </ul>
+        </div>
+        <div><button type="button" id="scrollToJoinBtn" class="btn lg ghost">Join a Class →</button></div>
+      </article>
+    </section>
+
+    <section class="qz-faq-grid">
+      <div>
+        <h2>Trusted by private tutors &amp; schools</h2>
+        <blockquote class="qz-quote">
+          <p style="margin:0 0 10px">“My Grade 10 students used to lose answers on spotty Wi-Fi. Now every response autosaves and I can grade handwritten diagrams right from the queue.”</p>
+          <footer class="small" style="font-weight:700">— Nadia Khan, Physics &amp; Biology Tutor</footer>
+        </blockquote>
+      </div>
+      <div>
+        <h2 style="margin-bottom:12px">Frequently asked questions</h2>
+        <div class="qz-faq-list">
+          <div class="qz-faq-item">
+            <h3 style="font-size:16px;margin-bottom:4px">Do students need to create a personal email account?</h3>
+            <p class="muted" style="margin:0">No. Teachers add students to a private class roster and share a 6-character Class Code.</p>
+          </div>
+          <div class="qz-faq-item">
+            <h3 style="font-size:16px;margin-bottom:4px">What happens if a student’s connection drops mid-quiz?</h3>
+            <p class="muted" style="margin:0">Answers and activity events queue locally and sync automatically when the connection returns.</p>
+          </div>
+          <div class="qz-faq-item">
+            <h3 style="font-size:16px;margin-bottom:4px">Are scores public?</h3>
+            <p class="muted" style="margin:0">Never. Class leaderboards are private to logged-in classmates and can be toggled off per class.</p>
+          </div>
+        </div>
+      </div>
+    </section>`;
+
+  const focusCode = () => {
+    const inp = document.getElementById('classCodeInp');
+    inp?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    inp?.focus();
+  };
+  document.getElementById('focusCodeBtn')?.addEventListener('click', focusCode);
+  document.getElementById('scrollToJoinBtn')?.addEventListener('click', focusCode);
 
   const go = async () => {
     const code = document.getElementById('classCodeInp').value.trim().toUpperCase();
@@ -1107,7 +1230,7 @@ function renderAttemptReport(attempt) {
       const maxM = a.maxMarks || 1;
       let ansHtml = '';
       if (a.type === 'writing') {
-        ansHtml = `<div style="margin:6px 0;padding:10px;border:1px solid var(--line);border-radius:10px;background:#fafbff;white-space:pre-wrap">${a.text ? esc(a.text) : '<span class="muted">No text typed</span>'}</div>`;
+        ansHtml = `<div style="margin:6px 0;padding:10px;border:1px solid var(--line-soft);border-radius:8px;background:var(--surface-low);white-space:pre-wrap">${a.text ? esc(a.text) : '<span class="muted">No text typed</span>'}</div>`;
       } else if (a.type === 'blanks') {
         const b = a.blanks || [], br = a.blankResults || [], acc = a.acceptedBlanks || [];
         ansHtml = `<div class="chips" style="margin:6px 0 0">${b.map((v, i) => `<span class="chip ${br[i] ? 'ok' : 'bad'}">Blank ${i + 1}: ${esc(v || '—')}${br[i] ? ' ✓' : (acc[i] ? ` (expected: ${acc[i].join(' / ')})` : '')}</span>`).join('')}</div>`;
